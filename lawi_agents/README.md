@@ -5,7 +5,7 @@ strict tool schemas, a deterministic booking workflow, a designer-review interru
 set and a pilot plan. Run it:
 
     pip install -r requirements.txt
-    python -m pytest -q          # 102 tests (21 run against a real Postgres)
+    python -m pytest -q          # 81 tests
     python eval/run_eval.py      # 30-case evaluation set, writes eval/report.md
 
 ## What each build-order step maps to
@@ -47,9 +47,3 @@ interrupts, the evaluation harness (verified to fail when the booking gates or P
 - **Payments** use a sandbox. Use your gateway's hosted, tokenized checkout and verify its signatures.
 - **Checkpointer** is in-memory. Use `PostgresSaver` in production.
 - Only Kenya templates exist (10-day A, 7-day family B, 3-day weekend C).
-
-## Production persistence (PostgresSaver)
-`lawi/persistence.py`, `lawi/booking_store.py`, `scripts/`, `sql/roles.sql`, `docker-compose.yml`,
-`.env.example` and `docs/POSTGRES.md` add Postgres-backed checkpoints, a restart-safe booking store, an
-encrypted traveler vault, privacy-preserving thread ids, schema setup and retention. Start with
-`docs/POSTGRES.md`. Install extras with `pip install -r requirements-postgres.txt`.
