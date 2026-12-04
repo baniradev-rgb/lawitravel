@@ -10,8 +10,10 @@ pytest
 
 # Production Extras (uncomment as needed for live deployment):
 asyncpg>=0.28.0
-langgraph-checkpoint-postgres>=2.0.0
 langchain-anthropic
 langchain-mcp-adapters
 
-
+# PostgreSQL Driver for LangGraph PostgresSaver
+psycopg[binary]>=3.1.0
+psycopg-pool>=3.1.0
+langgraph-checkpoint-postgres>=2.0.0
