@@ -242,6 +242,24 @@ async def reset_thread(thread_id: str):
     return {"status": "reset_successful", "thread_id": thread_id}
 
 # ------------------------------------------------------------------------------
+# 8. Database
+# ------------------------------------------------------------------------------
+
+import asyncpg
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+
+#DATABASE_URL = os.getenv("DATABASE_URL")
+
+async def init_langgraph_checkpointer():
+    """Initializes and runs migrations for LangGraph state checkpointer."""
+    if DATABASE_URL:
+        db_uri = DATABASE_URL.replace("postgres://", "postgresql://")
+        async with asyncpg.create_pool(db_uri) as pool:
+            checkpointer = AsyncPostgresSaver(pool)
+            await checkpointer.setup()  -- Provisions checkpointer tables automatically
+            print("LangGraph PostgreSQL Checkpointer initialized.")
+
+# ------------------------------------------------------------------------------
 # 7. Local Direct Server Execution
 # ------------------------------------------------------------------------------
 if __name__ == "__main__":

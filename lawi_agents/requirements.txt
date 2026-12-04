@@ -9,6 +9,9 @@ pydantic>=2
 pytest
 
 # Production Extras (uncomment as needed for live deployment):
-# langgraph-checkpoint-postgres
-# langchain-anthropic
-# langchain-mcp-adapters
+asyncpg>=0.28.0
+langgraph-checkpoint-postgres>=2.0.0
+langchain-anthropic
+langchain-mcp-adapters
+
+
