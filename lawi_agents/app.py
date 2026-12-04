@@ -242,7 +242,7 @@ async def reset_thread(thread_id: str):
     return {"status": "reset_successful", "thread_id": thread_id}
 
 # ------------------------------------------------------------------------------
-# 8. Database -- Provisions checkpointer tables automatically
+# 8. Database
 # ------------------------------------------------------------------------------
 
 import asyncpg
