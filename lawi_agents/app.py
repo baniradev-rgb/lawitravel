@@ -242,7 +242,7 @@ async def reset_thread(thread_id: str):
     return {"status": "reset_successful", "thread_id": thread_id}
 
 # ------------------------------------------------------------------------------
-# 8. Database
+# 8. Database -- Provisions checkpointer tables automatically
 # ------------------------------------------------------------------------------
 
 import asyncpg
@@ -256,7 +256,7 @@ async def init_langgraph_checkpointer():
         db_uri = DATABASE_URL.replace("postgres://", "postgresql://")
         async with asyncpg.create_pool(db_uri) as pool:
             checkpointer = AsyncPostgresSaver(pool)
-            await checkpointer.setup()  -- Provisions checkpointer tables automatically
+            await checkpointer.setup()  
             print("LangGraph PostgreSQL Checkpointer initialized.")
 
 # ------------------------------------------------------------------------------
