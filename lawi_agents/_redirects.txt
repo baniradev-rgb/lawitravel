@@ -1,0 +1,8 @@
+# Send an old page to a new page permanently (301)
+#/old-page    /new-page    301
+
+# Send a short link to an external website temporarily (302)
+#/promo       https://example.com/special-offer    302
+
+# Single-page app catch-all (serves index.html with a 200 status)
+/*/index.html   200
