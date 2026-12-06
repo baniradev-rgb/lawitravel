@@ -1,0 +1,2924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="canopy">
+  <title>Lawi Vacations &amp; Safaris — Human Designer Review &amp; Quotation Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Canopy base + Lawi Vacations & Safaris brand palette */
+      --background: #FBF3E4;
+      --surface-container-low: #F4EAD6;
+      --surface-container: #EAE0CA;
+      --surface-container-high: #DFD2B8;
+
+      /* Ink */
+      --on-surface: #1A2B22;
+      --on-surface-variant: #44544B;
+
+      /* Lines */
+      --outline: #737E77;
+      --outline-variant: #D0C5AE;
+
+      /* Lawi Brand Accents: Deep Forest Green, Savanna Orange & Gold */
+      --primary: #1F4D3A;
+      --primary-hover: #173B2C;
+      --on-primary: #FFFFFF;
+      --primary-container: #D8EFE0;
+      --on-primary-container: #153829;
+
+      --secondary: #536159;
+      --tertiary: #B35A0F;                /* High-contrast savanna amber-orange for text on light */
+      --tertiary-bright: #E8832A;         /* Savanna orange accent for icons, borders, badges */
+      --tertiary-container: #FBE6CE;
+      --on-tertiary-container: #5C2B04;
+
+      --gold: #C8962E;                    /* Burnished gold accent */
+      --gold-text: #7A580C;               /* Accessible gold-ochre for text on cream */
+      --gold-container: #F8ECC9;
+      --on-gold-container: #523904;
+
+      --error: #B83230;
+      --on-error: #FFFFFF;
+      --error-container: #FADBD9;
+      --on-error-container: #6E1A18;
+
+      /* Semantic */
+      --positive: #1F6E48;
+      --positive-container: #D6F0E1;
+      --on-positive-container: #12452C;
+      --warning: #9C5A0B;
+      --warning-container: #FCEAD0;
+      --on-warning-container: #593103;
+      --focus: #1F4D3A;
+
+      /* Glassmorphism tokens */
+      --glass-bg: rgba(255, 252, 245, 0.78);
+      --glass-bg-strong: rgba(255, 253, 248, 0.90);
+      --glass-bg-subtle: rgba(244, 234, 214, 0.65);
+      --glass-bg-forest: rgba(31, 77, 58, 0.95);
+      --glass-border: 1px solid rgba(31, 77, 58, 0.14);
+      --glass-border-gold: 1px solid rgba(200, 150, 46, 0.42);
+      --glass-border-orange: 1px solid rgba(232, 131, 42, 0.45);
+      --glass-shadow: 0 10px 30px rgba(26, 43, 34, 0.07);
+      --glass-shadow-hover: 0 14px 36px rgba(26, 43, 34, 0.11);
+
+      /* WhatsApp transcript tokens */
+      --wa-traveler-bg: #1F4D3A;
+      --wa-traveler-text: #FFFFFF;
+      --wa-ai-bg: rgba(255, 255, 255, 0.92);
+      --wa-ai-border: 1px solid rgba(31, 77, 58, 0.16);
+      --wa-canvas-bg: rgba(234, 224, 202, 0.45);
+
+      /* Background atmospheric wash */
+      --bg-mesh:
+        radial-gradient(circle at 12% 8%, rgba(232, 131, 42, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(31, 77, 58, 0.12) 0%, transparent 46%),
+        radial-gradient(circle at 75% 88%, rgba(200, 150, 46, 0.12) 0%, transparent 45%);
+
+      /* Data series */
+      --data-1: #1F4D3A;
+      --data-2: #E8832A;
+      --data-3: #C8962E;
+      --data-4: #4B6B78;
+      --data-context: #B5B0A3;
+
+      /* Typography */
+      --font-headline: 'Literata', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-label: 'Geist Mono', ui-monospace, monospace;
+
+      /* Type scale (Dashboard form) */
+      --display-size: clamp(1.5rem, 1.25rem + 0.9vw, 1.95rem);
+      --headline-size: clamp(1.125rem, 1.02rem + 0.4vw, 1.35rem);
+      --subhead-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --body-size: clamp(0.9375rem, 0.91rem + 0.1vw, 0.975rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded-sm: 0.5rem;
+      --rounded: 0.6875rem;
+      --rounded-lg: 1.05rem;
+      --rounded-full: 9999px;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.35rem;
+      --space-xl: 2rem;
+      --space-2xl: 3rem;
+
+      /* Effects */
+      --focus-ring: 0 0 0 3px rgba(31, 77, 58, 0.28);
+      --gold-rule: linear-gradient(90deg, rgba(200, 150, 46, 0.15), rgba(200, 150, 46, 0.85), rgba(232, 131, 42, 0.65), rgba(200, 150, 46, 0.15));
+      --shadow-primary-sm: 0 4px 12px rgba(31, 77, 58, 0.22);
+      --shadow-primary-md: 0 6px 18px rgba(31, 77, 58, 0.14);
+      --shadow-primary-lg: 0 8px 20px rgba(31, 77, 58, 0.24);
+      --shadow-primary-xl: 0 12px 24px rgba(31, 77, 58, 0.30);
+      --shadow-ink-xs: 0 2px 6px rgba(26, 43, 34, 0.08);
+      --shadow-ink-sm: 0 2px 8px rgba(26, 43, 34, 0.06);
+      --shadow-toast: 0 16px 36px rgba(15, 36, 26, 0.30);
+      --tint-hover-primary: rgba(31, 77, 58, 0.04);
+      --tint-count: rgba(26, 43, 34, 0.08);
+      --tint-count-active: rgba(255, 255, 255, 0.22);
+      --border-positive: 1px solid rgba(31, 110, 72, 0.25);
+      --border-warning: 1px solid rgba(156, 90, 11, 0.25);
+      --border-item: 1px solid rgba(31, 77, 58, 0.09);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 400ms;
+    }
+
+    /* Base Reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      background-image: var(--bg-mesh);
+      background-attachment: fixed;
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Shell & Layout */
+    .app-shell {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: var(--space-md) var(--space-lg) var(--space-2xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(270px, 310px) minmax(0, 1fr) minmax(320px, 370px);
+      gap: var(--space-lg);
+      align-items: start;
+      max-width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Glass Card Primitive */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: var(--glass-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--glass-shadow);
+      padding: var(--space-lg);
+      transition: box-shadow var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+
+    .glass-card.is-leaf-highlight {
+      background: linear-gradient(160deg, var(--primary-container) 0%, var(--glass-bg-strong) 100%);
+      border: var(--glass-border-gold);
+    }
+
+    /* Header & Top Navigation */
+    .top-header {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: var(--glass-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--glass-shadow);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .header-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .brand-emblem {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--rounded);
+      background: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-primary-sm);
+      border: 1px solid var(--gold);
+    }
+
+    .brand-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.15;
+      color: var(--primary);
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .designer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--positive-container);
+      color: var(--on-positive-container);
+      border: var(--border-positive);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--rounded-full);
+      background: var(--positive);
+      display: inline-block;
+    }
+
+    .sla-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      background: var(--gold-container);
+      color: var(--on-gold-container);
+      border: var(--glass-border-gold);
+    }
+
+    .designer-profile {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: 5px 12px 5px 6px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-low);
+      border: var(--glass-border);
+    }
+
+    .designer-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.8125rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--tertiary-bright);
+    }
+
+    .designer-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .designer-name {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    .designer-role {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--on-surface-variant);
+    }
+
+    .gold-divider {
+      height: 1px;
+      background: var(--gold-rule);
+      border: 0;
+      margin: 0;
+    }
+
+    /* Persona Filter Tabs */
+    .persona-tabs-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .persona-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .persona-tab {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--rounded-full);
+      border: var(--glass-border);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .persona-tab:hover {
+      background: var(--surface-container);
+    }
+
+    .persona-tab.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-primary-sm);
+    }
+
+    .persona-count {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: var(--rounded-full);
+      background: var(--tint-count);
+      color: var(--on-surface);
+    }
+
+    .persona-tab.is-active .persona-count {
+      background: var(--tint-count-active);
+      color: var(--on-primary);
+    }
+
+    .header-date-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+    }
+
+    /* Left Column: Pending Handoff Queue */
+    .queue-panel {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .panel-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tertiary);
+      font-weight: 600;
+      margin: 0 0 2px 0;
+    }
+
+    .panel-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .queue-filter-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      background: var(--surface-container);
+      padding: 4px;
+      border-radius: var(--rounded);
+    }
+
+    .queue-filter-btn {
+      min-height: 38px;
+      border: 0;
+      border-radius: var(--rounded-sm);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .queue-filter-btn.is-active {
+      background: var(--glass-bg-strong);
+      color: var(--primary);
+      box-shadow: var(--shadow-ink-xs);
+    }
+
+    .queue-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .queue-item {
+      width: 100%;
+      text-align: left;
+      padding: 14px;
+      border-radius: var(--rounded);
+      border: var(--glass-border);
+      background: var(--glass-bg-strong);
+      cursor: pointer;
+      display: grid;
+      gap: 6px;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .queue-item:hover {
+      background: var(--surface-container-low);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .queue-item.is-selected {
+      background: var(--primary-container);
+      border: var(--glass-border-orange);
+      box-shadow: var(--shadow-primary-md);
+    }
+
+    .queue-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .queue-traveler-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--on-surface);
+    }
+
+    .queue-badge {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--rounded-full);
+      text-transform: uppercase;
+    }
+
+    .queue-badge.is-pending {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    .queue-badge.is-resolved {
+      background: var(--positive-container);
+      color: var(--on-positive-container);
+    }
+
+    .queue-trip-name {
+      font-size: 0.84rem;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+      line-height: 1.35;
+    }
+
+    .queue-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Center Column */
+    .center-stack {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    /* Traveler Brief Card */
+    .brief-card {
+      container-type: inline-size;
+      display: grid;
+      gap: var(--space-md);
+      border-top: 4px solid var(--primary);
+    }
+
+    .brief-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .brief-title-group h2 {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .brief-contact-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-top: 6px;
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    .brief-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+    }
+
+    .tag-pill.is-forest {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .tag-pill.is-orange {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    .tag-pill.is-gold {
+      background: var(--gold-container);
+      color: var(--on-gold-container);
+    }
+
+    .tag-pill.is-positive {
+      background: var(--positive-container);
+      color: var(--on-positive-container);
+    }
+
+    .brief-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    @container (max-width: 600px) {
+      .brief-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .brief-kpi {
+      background: var(--glass-bg-subtle);
+      border: var(--glass-border);
+      border-radius: var(--rounded);
+      padding: 12px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .brief-kpi-label {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    .brief-kpi-val {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+    }
+
+    .summary-strip {
+      background: var(--surface-container-low);
+      border-left: 4px solid var(--tertiary-bright);
+      border-radius: 0 var(--rounded) var(--rounded) 0;
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .summary-strip-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tertiary);
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+    }
+
+    .summary-item strong {
+      color: var(--on-surface);
+      display: block;
+      font-size: 0.78rem;
+      font-family: var(--font-label);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+
+    .summary-item span {
+      color: var(--on-surface-variant);
+    }
+
+    /* Collapsible AI WhatsApp Transcript */
+    .transcript-accordion {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      min-height: 54px;
+      padding: var(--space-md) var(--space-lg);
+      background: transparent;
+      border: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      cursor: pointer;
+      text-align: left;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .accordion-trigger:hover {
+      background: var(--tint-hover-primary);
+    }
+
+    .accordion-trigger-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .accordion-trigger-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--on-surface);
+    }
+
+    .accordion-trigger-right {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-shrink: 0;
+    }
+
+    .chevron-icon {
+      width: 20px;
+      height: 20px;
+      color: var(--primary);
+      transition: transform var(--dur-short) var(--ease-in-out);
+    }
+
+    .accordion-trigger[aria-expanded="true"] .chevron-icon {
+      transform: rotate(180deg);
+    }
+
+    .transcript-body {
+      border-top: 1px solid var(--outline-variant);
+      background: var(--wa-canvas-bg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .transcript-body[hidden] {
+      display: none;
+    }
+
+    .wa-disclaimer-banner {
+      background: var(--gold-container);
+      color: var(--on-gold-container);
+      border: var(--glass-border-gold);
+      border-radius: var(--rounded-sm);
+      padding: 8px 12px;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .wa-thread {
+      display: grid;
+      gap: 12px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .wa-msg {
+      max-width: 86%;
+      padding: 11px 14px;
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      line-height: 1.48;
+      display: grid;
+      gap: 5px;
+      box-shadow: var(--shadow-ink-sm);
+    }
+
+    .wa-msg.is-traveler {
+      justify-self: end;
+      background: var(--wa-traveler-bg);
+      color: var(--wa-traveler-text);
+      border-bottom-right-radius: 3px;
+    }
+
+    .wa-msg.is-ai {
+      justify-self: start;
+      background: var(--wa-ai-bg);
+      color: var(--on-surface);
+      border: var(--wa-ai-border);
+      border-bottom-left-radius: 3px;
+    }
+
+    .wa-msg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      opacity: 0.85;
+    }
+
+    .wa-msg-tag {
+      font-family: var(--font-label);
+      font-size: 0.65rem;
+      padding: 1px 6px;
+      border-radius: var(--rounded-full);
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      font-weight: 600;
+    }
+
+    /* Partner Accordions & Quotation Builder */
+    .builder-section {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .builder-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .builder-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .btn-secondary {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--rounded);
+      border: var(--glass-border);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-container);
+    }
+
+    .partner-accordion {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .partner-header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .partner-subtotal-pill {
+      font-family: var(--font-label);
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .partner-body {
+      border-top: 1px solid var(--outline-variant);
+      padding: var(--space-md) var(--space-lg) var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .partner-body[hidden] {
+      display: none;
+    }
+
+    .partner-license-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--outline-variant);
+    }
+
+    .line-item-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--space-md);
+      padding: 10px 12px;
+      border-radius: var(--rounded);
+      background: var(--glass-bg-strong);
+      border: var(--border-item);
+      transition: background-color var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
+    }
+
+    .line-item-row.is-unchecked {
+      opacity: 0.58;
+      background: var(--surface-container-low);
+    }
+
+    .line-check-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      cursor: pointer;
+    }
+
+    .line-checkbox {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .line-info {
+      display: grid;
+      gap: 2px;
+    }
+
+    .line-title {
+      font-weight: 600;
+      font-size: 0.9125rem;
+      color: var(--on-surface);
+    }
+
+    .line-notes {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+    }
+
+    .line-price-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .currency-prefix {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+
+    .line-price-input {
+      width: 92px;
+      min-height: 40px;
+      padding: 6px 10px;
+      border-radius: var(--rounded-sm);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Add Custom Item Drawer */
+    .custom-item-drawer {
+      background: var(--surface-container-low);
+      border: var(--glass-border-gold);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .custom-item-drawer[hidden] {
+      display: none;
+    }
+
+    .custom-form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .field-group {
+      display: grid;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+    }
+
+    .text-input, .select-input, .textarea-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--rounded-sm);
+      border: 1px solid var(--outline);
+      background: var(--glass-bg-strong);
+      color: var(--on-surface);
+      font-size: 0.9rem;
+    }
+
+    .select-input {
+      padding-right: 28px;
+    }
+
+    .btn-primary-sm {
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: var(--rounded-sm);
+      border: 0;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 700;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+
+    .btn-primary-sm:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Right Column: Financial Calculator & Action Controls */
+    .right-stack {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .calc-card {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .calc-rows {
+      display: grid;
+      gap: 10px;
+      padding: var(--space-md);
+      background: var(--glass-bg-strong);
+      border-radius: var(--rounded);
+      border: var(--glass-border);
+    }
+
+    .calc-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: 0.92rem;
+    }
+
+    .calc-row-label {
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+
+    .calc-row-val {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .calc-row.is-total {
+      padding-top: 10px;
+      border-top: 1px solid var(--outline-variant);
+      align-items: center;
+    }
+
+    .calc-total-label {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 1rem;
+    }
+
+    .calc-total-val {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.55rem;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      text-align: right;
+    }
+
+    .calc-pp-sub {
+      display: block;
+      font-family: var(--font-label);
+      font-size: 0.74rem;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .deposit-badge-card {
+      background: linear-gradient(135deg, var(--tertiary-container) 0%, var(--gold-container) 100%);
+      border: var(--glass-border-orange);
+      border-radius: var(--rounded);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .deposit-badge-left {
+      display: grid;
+      gap: 2px;
+    }
+
+    .deposit-badge-title {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      color: var(--on-tertiary-container);
+    }
+
+    .deposit-badge-note {
+      font-size: 0.78rem;
+      color: var(--on-gold-container);
+    }
+
+    .deposit-badge-amount {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.35rem;
+      color: var(--on-tertiary-container);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .commission-control {
+      display: grid;
+      gap: 6px;
+      padding: 10px 12px;
+      background: var(--glass-bg-subtle);
+      border-radius: var(--rounded);
+      border: var(--glass-border);
+    }
+
+    .commission-control-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .commission-slider-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .range-input {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .budget-fit-box {
+      padding: 10px 12px;
+      border-radius: var(--rounded-sm);
+      font-size: 0.82rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.4;
+    }
+
+    .budget-fit-box.is-over {
+      background: var(--warning-container);
+      color: var(--on-warning-container);
+      border: var(--border-warning);
+    }
+
+    .budget-fit-box.is-within {
+      background: var(--positive-container);
+      color: var(--on-positive-container);
+      border: var(--border-positive);
+    }
+
+    /* Action Controls & WhatsApp Preview */
+    .action-card {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .wa-preview-textarea {
+      width: 100%;
+      min-height: 220px;
+      padding: 12px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--glass-bg-strong);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    .preview-tools-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .btn-send-resolve {
+      width: 100%;
+      min-height: 52px;
+      padding: 14px 18px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--gold);
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+      color: var(--on-primary);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: var(--shadow-primary-lg);
+      transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-send-resolve:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-primary-xl);
+    }
+
+    .btn-send-resolve:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-send-resolve.is-resolved-state {
+      background: var(--positive);
+      border-color: var(--positive);
+    }
+
+    .compliance-footnote {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    /* Toast Notification */
+    .toast-region {
+      position: fixed;
+      bottom: var(--space-lg);
+      right: var(--space-lg);
+      z-index: 50;
+      max-width: 420px;
+      pointer-events: none;
+    }
+
+    .toast-banner {
+      pointer-events: auto;
+      background: var(--glass-bg-forest);
+      color: var(--on-primary);
+      border: 1px solid var(--gold);
+      border-radius: var(--rounded);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-toast);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transform: translateY(16px);
+      opacity: 0;
+      transition: transform var(--dur-short) var(--ease-out), opacity var(--dur-short) var(--ease-out);
+    }
+
+    .toast-banner.is-visible {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast-banner[hidden] {
+      display: none;
+    }
+
+    .toast-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin: 0 0 2px 0;
+    }
+
+    .toast-desc {
+      font-size: 0.8125rem;
+      opacity: 0.92;
+      margin: 0;
+    }
+
+    .toast-close {
+      background: transparent;
+      border: 0;
+      color: var(--on-primary);
+      cursor: pointer;
+      padding: 4px;
+      min-width: 32px;
+      min-height: 32px;
+      border-radius: var(--rounded-sm);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1120px) {
+      .page-grid {
+        grid-template-columns: minmax(260px, 310px) minmax(0, 1fr);
+      }
+      .right-stack {
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      }
+    }
+
+    @media (max-width: 820px) {
+      .page-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .right-stack {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: var(--space-sm) var(--space-sm) var(--space-xl);
+      }
+      .glass-card, .top-header {
+        padding: var(--space-md);
+      }
+      .line-item-row {
+        grid-template-columns: auto minmax(0, 1fr);
+      }
+      .line-price-box {
+        grid-column: 2;
+        justify-content: flex-start;
+      }
+      .toast-region {
+        left: var(--space-sm);
+        right: var(--space-sm);
+        bottom: var(--space-sm);
+        max-width: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 1. Header & Navigation -->
+    <header class="top-header">
+      <div class="header-top-row">
+        <div class="brand-lockup">
+          <div class="brand-emblem" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="18" cy="18" r="10" fill="var(--tertiary-bright)" opacity="0.92"/>
+              <path d="M8 22.5C11 19.5 14.5 18.5 18 18.5C21.5 18.5 25 19.5 28 22.5" stroke="var(--background)" stroke-width="2" stroke-linecap="round"/>
+              <path d="M18 26V14.5M18 14.5C15.2 12.2 12 11.4 9.5 11.6C12.2 10.2 15 9.8 18 10.6C21 9.8 23.8 10.2 26.5 11.6C24 11.4 20.8 12.2 18 14.5Z" stroke="var(--background)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Lawi Vacations &amp; Safaris</h1>
+            <div class="brand-sub">
+              <span>lawitravel.com</span>
+              <span aria-hidden="true">•</span>
+              <span>Human Designer Review &amp; Quotation Desk</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="designer-controls">
+          <span class="status-pill" id="desk-status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="desk-status-text">Active • Handoff Desk</span>
+          </span>
+          <span class="sla-pill" title="Partner &amp; Traveler Response SLA">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            SLA &lt; 4h
+          </span>
+          <div class="designer-profile">
+            <div class="designer-avatar" aria-hidden="true">DK</div>
+            <div class="designer-meta">
+              <span class="designer-name">David K. - Safari Designer</span>
+              <span class="designer-role">TRA &amp; KATO Partner Desk</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <hr class="gold-divider">
+
+      <div class="persona-tabs-wrap">
+        <nav class="persona-tabs" aria-label="Filter handoffs by AI persona" id="persona-tabs">
+          <button type="button" class="persona-tab is-active" data-persona="all" onclick="setPersonaFilter('all')">
+            All <span class="persona-count" id="count-all">5</span>
+          </button>
+          <button type="button" class="persona-tab" data-persona="kito" onclick="setPersonaFilter('kito')">
+            Kito - East Africa <span class="persona-count" id="count-kito">1</span>
+          </button>
+          <button type="button" class="persona-tab" data-persona="amani" onclick="setPersonaFilter('amani')">
+            Amani - Beach &amp; Islands <span class="persona-count" id="count-amani">1</span>
+          </button>
+          <button type="button" class="persona-tab" data-persona="nia" onclick="setPersonaFilter('nia')">
+            Nia - West Africa <span class="persona-count" id="count-nia">1</span>
+          </button>
+          <button type="button" class="persona-tab" data-persona="lelato" onclick="setPersonaFilter('lelato')">
+            Lelato - Luxury Wilderness <span class="persona-count" id="count-lelato">1</span>
+          </button>
+          <button type="button" class="persona-tab" data-persona="thandi" onclick="setPersonaFilter('thandi')">
+            Thandi - Southern Africa <span class="persona-count" id="count-thandi">1</span>
+          </button>
+        </nav>
+        <div class="header-date-tag">Desk Date: Dec 05, 2026</div>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Dashboard Grid -->
+    <main class="page-grid">
+      <!-- 2A. Pending Handoff Queue -->
+      <aside class="glass-card queue-panel" aria-label="Pending Handoff Queue">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">LangGraph Interrupt Gate</p>
+            <h2 class="panel-title">Handoff Queue</h2>
+          </div>
+          <span class="tag-pill is-orange" id="queue-pending-counter">5 Pending</span>
+        </div>
+
+        <div class="queue-filter-row" role="group" aria-label="Filter by status">
+          <button type="button" class="queue-filter-btn is-active" data-status="all" onclick="setStatusFilter('all')">All</button>
+          <button type="button" class="queue-filter-btn" data-status="pending" onclick="setStatusFilter('pending')">Pending</button>
+          <button type="button" class="queue-filter-btn" data-status="resolved" onclick="setStatusFilter('resolved')">Resolved</button>
+        </div>
+
+        <div class="queue-list" id="queue-list"></div>
+      </aside>
+
+      <!-- 2B + 3. Center Column: Traveler Brief, AI Transcript, Partner Quotation Builder -->
+      <section class="center-stack" aria-label="Traveler Review and Quotation Builder">
+        <!-- Traveler Brief Card -->
+        <article class="glass-card brief-card" id="traveler-brief-card">
+          <div class="brief-header">
+            <div class="brief-title-group">
+              <p class="panel-kicker" id="brief-handoff-id">Handoff #LW-0231 • Verified Consent</p>
+              <h2 id="brief-traveler-name">Sarah Jenkins</h2>
+              <div class="brief-contact-row">
+                <span id="brief-phone">+254712345678</span>
+                <span aria-hidden="true">•</span>
+                <span id="brief-attribution">Meta CTWA Ad</span>
+              </div>
+            </div>
+
+            <div class="brief-badges">
+              <span class="tag-pill is-forest" id="brief-persona-badge">Kito • East Africa</span>
+              <span class="tag-pill is-orange" id="brief-status-badge">human_active • Pending Quote</span>
+              <span class="tag-pill is-positive" id="brief-consent-badge">Consent: YES</span>
+            </div>
+          </div>
+
+          <div class="brief-kpi-grid">
+            <div class="brief-kpi">
+              <span class="brief-kpi-label">Travelers</span>
+              <span class="brief-kpi-val" id="brief-pax">2 Pax</span>
+            </div>
+            <div class="brief-kpi">
+              <span class="brief-kpi-label">Travel Dates</span>
+              <span class="brief-kpi-val" id="brief-dates">July 12–17, 2027</span>
+            </div>
+            <div class="brief-kpi">
+              <span class="brief-kpi-label">Target Budget</span>
+              <span class="brief-kpi-val" id="brief-budget">$3,500</span>
+            </div>
+            <div class="brief-kpi">
+              <span class="brief-kpi-label">Requested Corridor</span>
+              <span class="brief-kpi-val" id="brief-corridor">Maasai Mara &amp; Amboseli Classic Safari</span>
+            </div>
+          </div>
+
+          <div class="summary-strip">
+            <h3 class="summary-strip-title">Concise Trip Summary &amp; Lodge Preferences</h3>
+            <div class="summary-grid" id="brief-summary-grid"></div>
+          </div>
+        </article>
+
+        <!-- Collapsible Automated AI Conversation History (WhatsApp) -->
+        <article class="glass-card transcript-accordion" aria-label="Automated AI Conversation History">
+          <button
+            type="button"
+            class="accordion-trigger"
+            id="transcript-toggle-btn"
+            aria-expanded="false"
+            aria-controls="transcript-body"
+            onclick="toggleTranscript()"
+          >
+            <span class="accordion-trigger-left">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              <span class="accordion-trigger-title">Automated AI Conversation History (WhatsApp)</span>
+              <span class="tag-pill is-gold" id="transcript-count-pill">7 messages</span>
+            </span>
+            <span class="accordion-trigger-right">
+              <span class="tag-pill is-forest" id="transcript-state-label">Expand Transcript</span>
+              <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </span>
+          </button>
+
+          <div class="transcript-body" id="transcript-body" hidden>
+            <div class="wa-disclaimer-banner">
+              <span>AI Concierge Guardrail Log: Official eTA links only • Indicative "from" rates • Explicit YES consent verified</span>
+              <span id="transcript-bot-status">Bot State: human_active (Paused)</span>
+            </div>
+            <div class="wa-thread" id="wa-thread"></div>
+          </div>
+        </article>
+
+        <!-- Collapsible Partner Accordions & Quotation Builder -->
+        <section class="builder-section" aria-label="Partner Quotation Builder">
+          <div class="builder-toolbar">
+            <div>
+              <p class="panel-kicker">Verified Supplier Rate Sheets</p>
+              <h2 class="panel-title">Partner Accordions &amp; Quotation Builder</h2>
+            </div>
+            <div class="builder-actions">
+              <button type="button" class="btn-secondary" onclick="toggleCustomItemDrawer()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Add Custom Line Item
+              </button>
+              <button type="button" class="btn-secondary" id="reset-quote-btn" onclick="handleResetQuote(this)">
+                Reset Default Quote
+              </button>
+            </div>
+          </div>
+
+          <!-- Inline Drawer for Adding Custom Line Items -->
+          <div class="custom-item-drawer" id="custom-item-drawer" hidden>
+            <div class="custom-form-grid">
+              <div class="field-group">
+                <label class="field-label" for="custom-partner-select">Partner Operator</label>
+                <select class="select-input" id="custom-partner-select"></select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="custom-item-title">Inclusion Description</label>
+                <input type="text" class="text-input" id="custom-item-title" placeholder="e.g., Maasai Village Cultural Visit (2 Pax)">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="custom-item-price">Net Price (USD)</label>
+                <input type="number" min="0" step="10" class="text-input" id="custom-item-price" value="120">
+              </div>
+              <button type="button" class="btn-primary-sm" onclick="addCustomLineItem()">Add Inclusion</button>
+            </div>
+            <div class="field-label" id="custom-item-feedback" aria-live="polite"></div>
+          </div>
+
+          <div id="partner-accordions-list" class="builder-section"></div>
+        </section>
+      </section>
+
+      <!-- 4 + 5. Right Column: Financial Calculator & Action Controls -->
+      <aside class="right-stack" aria-label="Financial Summary and Action Controls">
+        <!-- Financial Calculator & Quotation Summary Card -->
+        <article class="glass-card is-leaf-highlight calc-card">
+          <div class="panel-header">
+            <div>
+              <p class="panel-kicker">Margin &amp; Deposit Calculator</p>
+              <h2 class="panel-title">Quotation Summary</h2>
+            </div>
+            <span class="tag-pill is-forest" id="calc-pax-tag">2 Pax Sharing</span>
+          </div>
+
+          <div class="calc-rows">
+            <div class="calc-row">
+              <span class="calc-row-label" id="calc-net-label">Partner Net Total (2 pax)</span>
+              <span class="calc-row-val" id="calc-net-total">$3,800</span>
+            </div>
+            <div class="calc-row">
+              <span class="calc-row-label" id="calc-comm-label">Lawi Commission (15%)</span>
+              <span class="calc-row-val" id="calc-comm-amount">$570</span>
+            </div>
+            <div class="calc-row is-total">
+              <span class="calc-total-label">Total Official Quote</span>
+              <div class="calc-total-val">
+                <span id="calc-official-total">$4,370</span>
+                <span class="calc-pp-sub" id="calc-pp-total">($2,185 per person sharing)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="deposit-badge-card">
+            <div class="deposit-badge-left">
+              <span class="deposit-badge-title">Suggested 30% Deposit</span>
+              <span class="deposit-badge-note" id="calc-deposit-note">Includes $35 card/M-Pesa payment link fee</span>
+            </div>
+            <span class="deposit-badge-amount" id="calc-deposit-amount">$1,346</span>
+          </div>
+
+          <div class="commission-control">
+            <div class="commission-control-head">
+              <label class="field-label" for="commission-slider">Commission Rate (10%–20%)</label>
+              <span class="calc-row-val" id="commission-pct-readout">15%</span>
+            </div>
+            <div class="commission-slider-row">
+              <input
+                type="range"
+                id="commission-slider"
+                class="range-input"
+                min="10"
+                max="20"
+                step="1"
+                value="15"
+                oninput="syncCommissionFromSlider(this.value)"
+              >
+              <input
+                type="number"
+                id="commission-number"
+                class="line-price-input"
+                min="10"
+                max="20"
+                step="1"
+                value="15"
+                aria-label="Commission percentage"
+                oninput="syncCommissionFromNumber(this.value)"
+              >
+            </div>
+          </div>
+
+          <div class="budget-fit-box is-over" id="budget-fit-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top:2px;" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span id="budget-fit-text">Quote ($4,370) is $870 above Sarah's $3,500 target due to peak July migration lodge rates. Offer option to trim 1 Mara night if needed.</span>
+          </div>
+        </article>
+
+        <!-- Action Controls & Editable WhatsApp Message Preview -->
+        <article class="glass-card action-card">
+          <div class="panel-header">
+            <div>
+              <p class="panel-kicker">Official Traveler Fulfillment</p>
+              <h2 class="panel-title">WhatsApp Dispatch</h2>
+            </div>
+            <span class="tag-pill is-gold" id="wa-window-pill">24h Window Open</span>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="wa-message-preview">Editable WhatsApp Quote Message &amp; Link Preview</label>
+            <textarea
+              id="wa-message-preview"
+              class="wa-preview-textarea"
+              oninput="handleManualPreviewEdit(this.value)"
+            ></textarea>
+          </div>
+
+          <div class="preview-tools-row">
+            <button type="button" class="btn-secondary" onclick="regenerateWhatsAppPreview()">
+              Sync from Quote
+            </button>
+            <button type="button" class="btn-secondary" onclick="exportQuoteBrief()">
+              Export Brief (.txt)
+            </button>
+          </div>
+
+          <button
+            type="button"
+            class="btn-send-resolve"
+            id="send-resolve-btn"
+            onclick="sendQuoteAndResolve()"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            <span id="send-resolve-label">Send Quote to Traveler via WhatsApp &amp; Resolve</span>
+          </button>
+
+          <p class="compliance-footnote">
+            Lawi Vacations &amp; Safaris connects travelers with licensed partner operators and does not operate safaris directly. Final quotes and availability are partner-confirmed.
+          </p>
+        </article>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Toast Confirmation Region -->
+  <div class="toast-region" aria-live="polite" aria-atomic="true">
+    <div class="toast-banner" id="toast-banner" hidden>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2.3" style="flex-shrink:0; margin-top:2px;" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <div style="flex:1;">
+        <p class="toast-title" id="toast-title">Quote Dispatched &amp; Handoff Resolved</p>
+        <p class="toast-desc" id="toast-desc"></p>
+      </div>
+      <button type="button" class="toast-close" aria-label="Close notification" onclick="hideToast()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const DEFAULT_HANDOFFS = [
+      {
+        id: `LW-0231`,
+        persona: `kito`,
+        personaLabel: `Kito • East Africa`,
+        travelerName: `Sarah Jenkins`,
+        phone: `+254712345678`,
+        pax: 2,
+        corridor: `Maasai Mara & Amboseli Classic Safari`,
+        travelDates: `July 12–17, 2027`,
+        targetBudget: 3500,
+        status: `pending`,
+        consentText: `Consent: YES (Dec 05, 2026)`,
+        attribution: `Meta CTWA Ad (ctwa_clid: kw_mara_jul27)`,
+        quoteSlug: `lawitravel.com/quotes/LW-2027-0712`,
+        commissionPct: 15,
+        depositBuffer: 35,
+        summary: {
+          lodges: `Mara Serena Safari Lodge (4 nights), Amboseli Eco-Camp (1 night)`,
+          experiences: `Great Migration river crossings, big cats game drives, Kilimanjaro views`,
+          logistics: `Private 4x4 pop-up Land Cruiser, Nairobi airport pickup & return`,
+          trigger: `Traveler requested official quote & lodge availability verification (human_active)`
+        },
+        transcript: [
+          {
+            sender: `traveler`,
+            author: `Sarah Jenkins`,
+            time: `10:08 EAT`,
+            text: `Hi! I saw your reel about the Great Migration. Planning a safari for 2 people from July 12 to July 17, 2027.`
+          },
+          {
+            sender: `ai`,
+            author: `Kito (AI Concierge)`,
+            time: `10:08 EAT`,
+            tag: `AI Disclosure`,
+            text: `Karibu! I am Kito, an AI travel concierge for Lawi Vacations and Safaris (lawitravel.com). Lawi connects travelers with licensed local partner operators and does not run safaris directly. July is peak Great Migration season in the Maasai Mara—what budget range and safari style are you imagining?`
+          },
+          {
+            sender: `traveler`,
+            author: `Sarah Jenkins`,
+            time: `10:10 EAT`,
+            text: `Target budget is around $3,500 total for both of us. We'd love Mara Serena Lodge plus Amboseli if possible, and a private 4x4 Land Cruiser. Also, do US passport holders need a visa?`
+          },
+          {
+            sender: `ai`,
+            author: `Kito (AI Concierge)`,
+            time: `10:11 EAT`,
+            tag: `KB + eTA Guardrail`,
+            text: `Entry rules depend on your passport and change often—please check Kenya's official eTA portal at etakenya.go.ke before booking, as I cannot confirm visa requirements myself. For Maasai Mara & Amboseli, partner mid-to-upper lodge rates start from $350 per person sharing per day (verified Dec 2026), so July peak rates may sit slightly above $3,500.`
+          },
+          {
+            sender: `traveler`,
+            author: `Sarah Jenkins`,
+            time: `10:13 EAT`,
+            text: `Got it, thank you! Can you check live lodge availability for Mara Serena and send us an official quote?`
+          },
+          {
+            sender: `ai`,
+            author: `Kito (AI Concierge)`,
+            time: `10:14 EAT`,
+            tag: `Consent Gate`,
+            text: `I can pass your trip details to our human Safari Designer so they can verify live partner lodge availability and issue an official quote. Is it OK if we save your name, WhatsApp number, and trip details for that? Reply YES to agree.`
+          },
+          {
+            sender: `traveler`,
+            author: `Sarah Jenkins`,
+            time: `10:14 EAT`,
+            text: `YES`
+          },
+          {
+            sender: `ai`,
+            author: `Kito (AI Concierge)`,
+            time: `10:15 EAT`,
+            tag: `handoff_to_human`,
+            text: `Asante, Sarah! Your details are logged with consent. I'm handing your chat to David K., our human Safari Designer, who will verify rates with Mara Bush Lodges & Charters and KATO Licensed Safaris and reply here within 4 business hours.`
+          }
+        ],
+        partners: [
+          {
+            id: `mara-bush`,
+            name: `Mara Bush Lodges & Charters`,
+            license: `TRA Lic. #TRA/OP/04821 • Verified 2026`,
+            sla: `4h SLA • 15% Pilot`,
+            expanded: true,
+            items: [
+              {
+                id: `mb-1`,
+                title: `4 Nights at Mara Serena Lodge (Full Board, 2 Pax)`,
+                notes: `Peak July Migration season rate • 2 adults sharing`,
+                price: 1480,
+                included: true
+              },
+              {
+                id: `mb-2`,
+                title: `Maasai Mara Park Fees (2 Pax, 4 Days)`,
+                notes: `Narok County conservation tariff • Verified Dec 2026`,
+                price: 640,
+                included: true
+              },
+              {
+                id: `mb-3`,
+                title: `1 Night Amboseli Eco-Camp (Full Board, 2 Pax)`,
+                notes: `Kilimanjaro-facing tented suite • Full board`,
+                price: 260,
+                included: true
+              },
+              {
+                id: `mb-4`,
+                title: `Optional: Sunrise Hot Air Balloon Safari (2 Pax)`,
+                notes: `Includes champagne bush breakfast`,
+                price: 900,
+                included: false
+              }
+            ]
+          },
+          {
+            id: `kato-safaris`,
+            name: `KATO Licensed Safaris`,
+            license: `TRA Lic. #TRA/OP/01934 • KATO Full Member`,
+            sla: `4h SLA • 15% Pilot`,
+            expanded: true,
+            items: [
+              {
+                id: `ks-1`,
+                title: `Private 4x4 Land Cruiser Drives (6 Days)`,
+                notes: `Pop-up roof, window seats, cooler box & unlimited game drives`,
+                price: 960,
+                included: true
+              },
+              {
+                id: `ks-2`,
+                title: `Licensed Safari Driver-Guide & Fuel`,
+                notes: `KPSGA Silver-certified guide + inter-park fuel`,
+                price: 280,
+                included: true
+              },
+              {
+                id: `ks-3`,
+                title: `Amboseli Park Fees & Nairobi Transfers`,
+                notes: `JKIA pickup/drop-off + 1-day KWS conservation fees`,
+                price: 180,
+                included: true
+              },
+              {
+                id: `ks-4`,
+                title: `Optional: Mara to Nairobi Wilson Bush Flight (2 Pax)`,
+                notes: `15kg soft duffel luggage allowance`,
+                price: 520,
+                included: false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: `LW-0232`,
+        persona: `lelato`,
+        personaLabel: `Lelato • Luxury Wilderness`,
+        travelerName: `Marcus & Elena Vance`,
+        phone: `+447700900412`,
+        pax: 2,
+        corridor: `Okavango Delta & Chobe Fly-In Eco Safari`,
+        travelDates: `September 4–10, 2027`,
+        targetBudget: 9200,
+        status: `pending`,
+        consentText: `Consent: YES (Dec 05, 2026)`,
+        attribution: `Instagram Reel Bio Link`,
+        quoteSlug: `lawitravel.com/quotes/LW-2027-0904`,
+        commissionPct: 15,
+        depositBuffer: 0,
+        summary: {
+          lodges: `Solar-powered Delta Water Camp (3 nights), Chobe Riverfront Lodge (2 nights)`,
+          experiences: `Mokoro canoe excursions, private boat game viewing, light-aircraft transfers`,
+          logistics: `Maun charter flight connections & Kasane departure`,
+          trigger: `Requested custom fly-in charter quote & conservation fee breakdown`
+        },
+        transcript: [
+          {
+            sender: `traveler`,
+            author: `Marcus Vance`,
+            time: `09:22 EAT`,
+            text: `Hello Lelato, we want a 6-night eco-luxury trip to the Okavango Delta and Chobe in Sept 2027 for 2 adults.`
+          },
+          {
+            sender: `ai`,
+            author: `Lelato (AI Concierge)`,
+            time: `09:22 EAT`,
+            tag: `AI Disclosure`,
+            text: `Good morning! I am Lelato, an AI luxury wilderness concierge for Lawi Vacations and Safaris. September is dry season in Botswana with strong wildlife concentration along permanent waterways. Shall I pass your dates and ~$9,200 target to our human designer for charter availability? Reply YES to store your brief.`
+          },
+          {
+            sender: `traveler`,
+            author: `Marcus Vance`,
+            time: `09:24 EAT`,
+            text: `YES, please check Maun fly-in rates.`
+          },
+          {
+            sender: `ai`,
+            author: `Lelato (AI Concierge)`,
+            time: `09:25 EAT`,
+            tag: `handoff_to_human`,
+            text: `Consent recorded. Pausing automation and alerting David K. to prepare your Botswana partner quote.`
+          }
+        ],
+        partners: [
+          {
+            id: `delta-eco`,
+            name: `Okavango Conservation Camps`,
+            license: `BTO Licensed Operator #BTO-8841`,
+            sla: `4h SLA • 15% Net`,
+            expanded: true,
+            items: [
+              {
+                id: `de-1`,
+                title: `3 Nights Okavango Eco Water Camp (All-Inclusive, 2 Pax)`,
+                notes: `Includes mokoro excursions & walking safari`,
+                price: 4600,
+                included: true
+              },
+              {
+                id: `de-2`,
+                title: `2 Nights Chobe Riverfront Lodge (2 Pax)`,
+                notes: `Includes sunset river cruise`,
+                price: 2100,
+                included: true
+              }
+            ]
+          },
+          {
+            id: `delta-air`,
+            name: `Maun Bush Charters`,
+            license: `CAAB Air Operator #CAAB-204`,
+            sla: `4h SLA • 15% Net`,
+            expanded: true,
+            items: [
+              {
+                id: `da-1`,
+                title: `Light Aircraft Transfers Maun → Delta → Kasane (2 Pax)`,
+                notes: `20kg soft luggage limit`,
+                price: 1180,
+                included: true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: `LW-0233`,
+        persona: `amani`,
+        personaLabel: `Amani • Beach & Islands`,
+        travelerName: `Priya Patel`,
+        phone: `+14155550198`,
+        pax: 2,
+        corridor: `Zanzibar Stone Town & Nungwi Escape`,
+        travelDates: `August 15–21, 2027`,
+        targetBudget: 2800,
+        status: `pending`,
+        consentText: `Consent: YES (Dec 05, 2026)`,
+        attribution: `TikTok Bush-to-Beach Video`,
+        quoteSlug: `lawitravel.com/quotes/LW-2027-0815`,
+        commissionPct: 15,
+        depositBuffer: 0,
+        summary: {
+          lodges: `Stone Town Heritage Boutique (2 nights), Nungwi Oceanfront Villa (4 nights)`,
+          experiences: `Sunset wooden dhow cruise, Prison Island & Spice Farm tour`,
+          logistics: `Zanzibar Airport (ZNZ) private transfers`,
+          trigger: `Requested honeymoon dhow charter & beachfront room verification`
+        },
+        transcript: [
+          {
+            sender: `traveler`,
+            author: `Priya Patel`,
+            time: `08:40 EAT`,
+            text: `Hi Amani! Looking for a 6-night Zanzibar trip in mid-August 2027 for 2, budget around $2,800.`
+          },
+          {
+            sender: `ai`,
+            author: `Amani (AI Concierge)`,
+            time: `08:41 EAT`,
+            tag: `AI Disclosure`,
+            text: `Karibu! I'm Amani, an AI coastal concierge for Lawi Vacations and Safaris. August has dry coastal weather across Zanzibar. Would you like our human designer to verify Stone Town + Nungwi partner availability? Reply YES to save your trip details.`
+          },
+          {
+            sender: `traveler`,
+            author: `Priya Patel`,
+            time: `08:42 EAT`,
+            text: `YES`
+          }
+        ],
+        partners: [
+          {
+            id: `zct-stays`,
+            name: `Zanzibar Coastal Retreats`,
+            license: `ZCT Lic. #ZCT/1192 • Verified`,
+            sla: `4h SLA • 15% Net`,
+            expanded: true,
+            items: [
+              {
+                id: `zc-1`,
+                title: `2 Nights Stone Town Heritage Hotel (B&B, 2 Pax)`,
+                notes: `Rooftop breakfast + spice tour`,
+                price: 540,
+                included: true
+              },
+              {
+                id: `zc-2`,
+                title: `4 Nights Nungwi Beachfront Boutique (Half Board, 2 Pax)`,
+                notes: `Sea-view suite`,
+                price: 1560,
+                included: true
+              },
+              {
+                id: `zc-3`,
+                title: `Private Sunset Dhow & ZNZ Transfers (2 Pax)`,
+                notes: `Includes refreshments`,
+                price: 280,
+                included: true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: `LW-0234`,
+        persona: `nia`,
+        personaLabel: `Nia • West Africa`,
+        travelerName: `Devon Brooks`,
+        phone: `+14045550133`,
+        pax: 4,
+        corridor: `Accra & Cape Coast Diaspora Homecoming`,
+        travelDates: `December 20–28, 2027`,
+        targetBudget: 6400,
+        status: `pending`,
+        consentText: `Consent: YES (Dec 05, 2026)`,
+        attribution: `YouTube Shorts Homecoming Guide`,
+        quoteSlug: `lawitravel.com/quotes/LW-2027-1220`,
+        commissionPct: 15,
+        depositBuffer: 0,
+        summary: {
+          lodges: `Osu Boutique Residence (5 nights), Cape Coast Ocean Resort (3 nights)`,
+          experiences: `Cape Coast & Elmina Heritage Tour, Accra Food & Art Walk, Detty December festival concierge`,
+          logistics: `Private air-conditioned Sprinter van with local driver-guide`,
+          trigger: `Group of 4 requesting Detty December accommodation hold & itinerary`
+        },
+        transcript: [
+          {
+            sender: `traveler`,
+            author: `Devon Brooks`,
+            time: `07:55 EAT`,
+            text: `Hey Nia! 4 of us from Atlanta want to do Ghana for Detty December 2027, Dec 20-28.`
+          },
+          {
+            sender: `ai`,
+            author: `Nia (AI Concierge)`,
+            time: `07:55 EAT`,
+            tag: `AI Disclosure`,
+            text: `Akwaaba! I'm Nia, an AI cultural heritage concierge for Lawi Travel. December in Accra books out very early! Reply YES if you'd like me to save your 4-person brief so our human designer can pull GTA-licensed Accra & Cape Coast rates.`
+          },
+          {
+            sender: `traveler`,
+            author: `Devon Brooks`,
+            time: `07:56 EAT`,
+            text: `YES definitely, send it over.`
+          }
+        ],
+        partners: [
+          {
+            id: `gta-ghana`,
+            name: `Gold Coast Heritage Tours`,
+            license: `GTA Licensed #GTA-4092`,
+            sla: `4h SLA • 15% Net`,
+            expanded: true,
+            items: [
+              {
+                id: `gh-1`,
+                title: `5 Nights Osu Boutique Rooms (2 Double Suites, 4 Pax)`,
+                notes: `Peak December allocation`,
+                price: 2600,
+                included: true
+              },
+              {
+                id: `gh-2`,
+                title: `3 Nights Cape Coast Beach Resort (4 Pax)`,
+                notes: `Includes Elmina & Kakum Canopy Walk entry`,
+                price: 1580,
+                included: true
+              },
+              {
+                id: `gh-3`,
+                title: `Private Van & Accra Heritage Guide (8 Days)`,
+                notes: `Kotoka Airport transfers + fuel`,
+                price: 1220,
+                included: true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: `LW-0235`,
+        persona: `thandi`,
+        personaLabel: `Thandi • Southern Africa`,
+        travelerName: `Claire & Liam Meyer`,
+        phone: `+491705550844`,
+        pax: 2,
+        corridor: `Cape Town, Franschhoek & Kruger Safari`,
+        travelDates: `October 8–16, 2027`,
+        targetBudget: 5600,
+        status: `pending`,
+        consentText: `Consent: YES (Dec 05, 2026)`,
+        attribution: `Lawi Website Lead Form`,
+        quoteSlug: `lawitravel.com/quotes/LW-2027-1008`,
+        commissionPct: 15,
+        depositBuffer: 0,
+        summary: {
+          lodges: `Cape Town Waterfront Boutique (3 nights), Franschhoek Estate (2 nights), Greater Kruger Reserve (3 nights)`,
+          experiences: `Table Mountain cableway, Franschhoek Wine Tram, Big Five open-vehicle drives`,
+          logistics: `CPT arrival, Winelands transfers, domestic flight to Hoedspruit`,
+          trigger: `Requested custom wine estate + Kruger combination quote`
+        },
+        transcript: [
+          {
+            sender: `traveler`,
+            author: `Claire Meyer`,
+            time: `06:30 EAT`,
+            text: `Hi Thandi, we are planning Cape Town, Winelands, and Kruger for Oct 8-16, 2027 (2 adults).`
+          },
+          {
+            sender: `ai`,
+            author: `Thandi (AI Concierge)`,
+            time: `06:31 EAT`,
+            tag: `AI Disclosure`,
+            text: `Sawubona! I am Thandi, an AI travel concierge for Lawi Travel. Note on health: for malaria guidance in Kruger vs malaria-free reserves, please consult a travel health clinic. Reply YES to pass your brief to our human designer for an official SATSA partner quote.`
+          },
+          {
+            sender: `traveler`,
+            author: `Claire Meyer`,
+            time: `06:32 EAT`,
+            text: `YES please.`
+          }
+        ],
+        partners: [
+          {
+            id: `satsa-cape`,
+            name: `Cape & Kruger Journeys`,
+            license: `SATSA Member #2198`,
+            sla: `4h SLA • 15% Net`,
+            expanded: true,
+            items: [
+              {
+                id: `ck-1`,
+                title: `3 Nights Cape Town Boutique & 2 Nights Franschhoek (2 Pax)`,
+                notes: `Includes Wine Tram passes`,
+                price: 2150,
+                included: true
+              },
+              {
+                id: `ck-2`,
+                title: `3 Nights Greater Kruger Safari Lodge (Full Board, 2 Pax)`,
+                notes: `Twice-daily open 4x4 drives`,
+                price: 2550,
+                included: true
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    let appState = {
+      personaFilter: `all`,
+      statusFilter: `all`,
+      selectedId: `LW-0231`,
+      transcriptExpanded: false,
+      customDrawerOpen: false,
+      handoffs: JSON.parse(JSON.stringify(DEFAULT_HANDOFFS)),
+      manualPreviewEdits: {}
+    };
+
+    let toastTimer = null;
+
+    function cloneDefaults() {
+      return JSON.parse(JSON.stringify(DEFAULT_HANDOFFS));
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? `` : str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function formatUSD(num) {
+      const safe = Number.isFinite(num) ? Math.round(num) : 0;
+      return `$${safe.toLocaleString(`en-US`)}`;
+    }
+
+    function getSelectedHandoff() {
+      let found = appState.handoffs.find(h => h.id === appState.selectedId);
+      if (!found && appState.handoffs.length > 0) {
+        found = appState.handoffs[0];
+        appState.selectedId = found.id;
+      }
+      return found;
+    }
+
+    function computeFinancials(handoff) {
+      if (!handoff) {
+        return { net: 0, commission: 0, total: 0, perPerson: 0, deposit: 0 };
+      }
+      let net = 0;
+      handoff.partners.forEach(p => {
+        p.items.forEach(item => {
+          if (item.included) {
+            net += Number(item.price) || 0;
+          }
+        });
+      });
+      const pct = Number(handoff.commissionPct) || 15;
+      const commission = Math.round(net * (pct / 100));
+      const total = net + commission;
+      const pax = Math.max(1, Number(handoff.pax) || 2);
+      const perPerson = Math.round(total / pax);
+      const buffer = Number(handoff.depositBuffer) || 0;
+      const deposit = total > 0 ? Math.round(total * 0.30) + buffer : 0;
+      return { net, commission, total, perPerson, deposit };
+    }
+
+    function buildDefaultWhatsAppText(handoff) {
+      const fin = computeFinancials(handoff);
+      const inclusions = [];
+      handoff.partners.forEach(p => {
+        p.items.forEach(item => {
+          if (item.included) {
+            inclusions.push(`• ${item.title}`);
+          }
+        });
+      });
+      const firstName = handoff.travelerName.split(` `)[0];
+      return `Hi ${firstName}! This is David K., Safari Designer at Lawi Vacations & Safaris (lawitravel.com). Thank you for chatting with ${handoff.personaLabel.split(` `)[0]}!\n\nHere is your verified official quote for ${handoff.corridor} (${handoff.travelDates}, ${handoff.pax} Pax):\n\nIncluded:\n${inclusions.join(`\n`)}\n\nTotal Official Quote: ${formatUSD(fin.total)} (${formatUSD(fin.perPerson)} per person sharing)\nSuggested 30% Deposit to Hold: ${formatUSD(fin.deposit)}\n\nView full breakdown & partner terms:\n${handoff.quoteSlug}\n\nNote: Lawi connects you with TRA/licensed partner operators. Please confirm entry rules on official government portals (e.g., etakenya.go.ke). Reply YES to confirm your deposit payment link!`;
+    }
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {
+        // Ignore persistence errors silently in non-hosted previews
+      }
+    }
+
+    function getFilteredHandoffs() {
+      return appState.handoffs.filter(h => {
+        const personaMatch = appState.personaFilter === `all` || h.persona === appState.personaFilter;
+        const statusMatch = appState.statusFilter === `all` || h.status === appState.statusFilter;
+        return personaMatch && statusMatch;
+      });
+    }
+
+    function renderCounts() {
+      const personas = [`kito`, `amani`, `nia`, `lelato`, `thandi`];
+      const allEl = document.getElementById(`count-all`);
+      if (allEl) allEl.textContent = String(appState.handoffs.length);
+
+      personas.forEach(p => {
+        const el = document.getElementById(`count-${p}`);
+        if (el) {
+          const count = appState.handoffs.filter(h => h.persona === p).length;
+          el.textContent = String(count);
+        }
+      });
+
+      const pendingCount = appState.handoffs.filter(h => h.status === `pending`).length;
+      const counterEl = document.getElementById(`queue-pending-counter`);
+      if (counterEl) {
+        counterEl.textContent = `${pendingCount} Pending`;
+      }
+    }
+
+    function renderPersonaTabs() {
+      const tabs = document.querySelectorAll(`.persona-tab`);
+      tabs.forEach(btn => {
+        const isMatch = btn.dataset.persona === appState.personaFilter;
+        btn.classList.toggle(`is-active`, isMatch);
+      });
+
+      const statusBtns = document.querySelectorAll(`.queue-filter-btn`);
+      statusBtns.forEach(btn => {
+        btn.classList.toggle(`is-active`, btn.dataset.status === appState.statusFilter);
+      });
+    }
+
+    function renderQueue() {
+      const container = document.getElementById(`queue-list`);
+      if (!container) return;
+
+      const list = getFilteredHandoffs();
+      if (list.length === 0) {
+        container.innerHTML = `<div class="summary-strip"><p class="summary-strip-title">No Handoffs in View</p><span style="font-size:0.85rem;color:var(--on-surface-variant);">No inquiries match the selected persona and status filters. Switch back to All to inspect all pending leads.</span></div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(h => {
+        const isSelected = h.id === appState.selectedId;
+        const badgeClass = h.status === `resolved` ? `is-resolved` : `is-pending`;
+        const badgeText = h.status === `resolved` ? `Resolved` : `Pending`;
+        return `
+          <button
+            type="button"
+            class="queue-item ${isSelected ? `is-selected` : ``}"
+            onclick="selectHandoff('${escapeHtml(h.id)}')"
+          >
+            <div class="queue-item-top">
+              <span class="queue-traveler-name">${escapeHtml(h.travelerName)}</span>
+              <span class="queue-badge ${badgeClass}">${badgeText}</span>
+            </div>
+            <div class="queue-trip-name">${escapeHtml(h.corridor)}</div>
+            <div class="queue-meta-row">
+              <span>${escapeHtml(h.personaLabel)}</span>
+              <span>${h.pax} Pax • ${formatUSD(h.targetBudget)}</span>
+            </div>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    function renderBriefAndTranscript(handoff) {
+      if (!handoff) return;
+
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setText(`brief-handoff-id`, `Handoff #${handoff.id} • Verified Consent`);
+      setText(`brief-traveler-name`, handoff.travelerName);
+      setText(`brief-phone`, handoff.phone);
+      setText(`brief-attribution`, handoff.attribution);
+      setText(`brief-persona-badge`, handoff.personaLabel);
+      setText(`brief-consent-badge`, handoff.consentText);
+      setText(`brief-pax`, `${handoff.pax} Pax`);
+      setText(`brief-dates`, handoff.travelDates);
+      setText(`brief-budget`, formatUSD(handoff.targetBudget));
+      setText(`brief-corridor`, handoff.corridor);
+
+      const statusBadge = document.getElementById(`brief-status-badge`);
+      if (statusBadge) {
+        if (handoff.status === `resolved`) {
+          statusBadge.className = `tag-pill is-positive`;
+          statusBadge.textContent = `Resolved • Quote Sent`;
+        } else {
+          statusBadge.className = `tag-pill is-orange`;
+          statusBadge.textContent = `human_active • Pending Quote`;
+        }
+      }
+
+      const summaryGrid = document.getElementById(`brief-summary-grid`);
+      if (summaryGrid) {
+        summaryGrid.innerHTML = `
+          <div class="summary-item">
+            <strong>Requested Lodges</strong>
+            <span>${escapeHtml(handoff.summary.lodges)}</span>
+          </div>
+          <div class="summary-item">
+            <strong>Key Experiences</strong>
+            <span>${escapeHtml(handoff.summary.experiences)}</span>
+          </div>
+          <div class="summary-item">
+            <strong>Transport &amp; Logistics</strong>
+            <span>${escapeHtml(handoff.summary.logistics)}</span>
+          </div>
+          <div class="summary-item">
+            <strong>Handoff Trigger</strong>
+            <span>${escapeHtml(handoff.summary.trigger)}</span>
+          </div>
+        `;
+      }
+
+      // Transcript accordion state
+      const toggleBtn = document.getElementById(`transcript-toggle-btn`);
+      const bodyEl = document.getElementById(`transcript-body`);
+      const countPill = document.getElementById(`transcript-count-pill`);
+      const stateLabel = document.getElementById(`transcript-state-label`);
+      const botStatus = document.getElementById(`transcript-bot-status`);
+
+      if (countPill) countPill.textContent = `${handoff.transcript.length} messages`;
+      if (toggleBtn) toggleBtn.setAttribute(`aria-expanded`, String(appState.transcriptExpanded));
+      if (bodyEl) bodyEl.hidden = !appState.transcriptExpanded;
+      if (stateLabel) stateLabel.textContent = appState.transcriptExpanded ? `Collapse Transcript` : `Expand Transcript`;
+      if (botStatus) {
+        botStatus.textContent = handoff.status === `resolved`
+          ? `Bot State: Resolved (Quote Dispatched)`
+          : `Bot State: human_active (Paused)`;
+      }
+
+      const threadEl = document.getElementById(`wa-thread`);
+      if (threadEl) {
+        threadEl.innerHTML = handoff.transcript.map(msg => {
+          const cls = msg.sender === `traveler` ? `is-traveler` : `is-ai`;
+          const tagHtml = msg.tag ? `<span class="wa-msg-tag">${escapeHtml(msg.tag)}</span>` : ``;
+          return `
+            <div class="wa-msg ${cls}">
+              <div class="wa-msg-head">
+                <strong>${escapeHtml(msg.author)} ${tagHtml}</strong>
+                <span>${escapeHtml(msg.time)}</span>
+              </div>
+              <div>${escapeHtml(msg.text)}</div>
+            </div>
+          `;
+        }).join(``);
+      }
+    }
+
+    function renderPartnerAccordions(handoff) {
+      const listEl = document.getElementById(`partner-accordions-list`);
+      const selectEl = document.getElementById(`custom-partner-select`);
+      if (!listEl || !handoff) return;
+
+      if (selectEl) {
+        selectEl.innerHTML = handoff.partners.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join(``);
+      }
+
+      listEl.innerHTML = handoff.partners.map(partner => {
+        const subtotal = partner.items.reduce((acc, it) => acc + (it.included ? (Number(it.price) || 0) : 0), 0);
+        const itemsHtml = partner.items.map(item => `
+          <div class="line-item-row ${item.included ? `` : `is-unchecked`}">
+            <label class="line-check-label" aria-label="Include ${escapeHtml(item.title)}">
+              <input
+                type="checkbox"
+                class="line-checkbox"
+                ${item.included ? `checked` : ``}
+                onchange="toggleLineItem('${escapeHtml(partner.id)}', '${escapeHtml(item.id)}', this.checked)"
+              >
+            </label>
+            <div class="line-info">
+              <span class="line-title">${escapeHtml(item.title)}</span>
+              <span class="line-notes">${escapeHtml(item.notes)}</span>
+            </div>
+            <div class="line-price-box">
+              <span class="currency-prefix">USD</span>
+              <input
+                type="number"
+                min="0"
+                step="10"
+                class="line-price-input"
+                value="${Number(item.price) || 0}"
+                aria-label="Price for ${escapeHtml(item.title)}"
+                onchange="updateLinePrice('${escapeHtml(partner.id)}', '${escapeHtml(item.id)}', this.value)"
+              >
+            </div>
+          </div>
+        `).join(``);
+
+        return `
+          <article class="glass-card partner-accordion">
+            <button
+              type="button"
+              class="accordion-trigger"
+              aria-expanded="${String(partner.expanded)}"
+              aria-controls="partner-body-${escapeHtml(partner.id)}"
+              onclick="togglePartnerAccordion('${escapeHtml(partner.id)}')"
+            >
+              <span class="accordion-trigger-left">
+                <span class="accordion-trigger-title">${escapeHtml(partner.name)}</span>
+                <span class="tag-pill is-gold">${partner.items.filter(i => i.included).length} active items</span>
+              </span>
+              <span class="accordion-trigger-right">
+                <span class="partner-subtotal-pill">Subtotal: ${formatUSD(subtotal)}</span>
+                <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </button>
+            <div class="partner-body" id="partner-body-${escapeHtml(partner.id)}" ${partner.expanded ? `` : `hidden`}>
+              <div class="partner-license-bar">
+                <span>${escapeHtml(partner.license)}</span>
+                <span>${escapeHtml(partner.sla)}</span>
+              </div>
+              ${itemsHtml}
+            </div>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function renderCalculatorAndDispatch(handoff) {
+      if (!handoff) return;
+      const fin = computeFinancials(handoff);
+
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setText(`calc-pax-tag`, `${handoff.pax} Pax Sharing`);
+      setText(`calc-net-label`, `Partner Net Total (${handoff.pax} pax)`);
+      setText(`calc-net-total`, formatUSD(fin.net));
+      setText(`calc-comm-label`, `Lawi Commission (${handoff.commissionPct}%)`);
+      setText(`calc-comm-amount`, formatUSD(fin.commission));
+      setText(`calc-official-total`, formatUSD(fin.total));
+      setText(`calc-pp-total`, `(${formatUSD(fin.perPerson)} per person sharing)`);
+      setText(`calc-deposit-amount`, formatUSD(fin.deposit));
+      setText(`commission-pct-readout`, `${handoff.commissionPct}%`);
+
+      const depositNote = document.getElementById(`calc-deposit-note`);
+      if (depositNote) {
+        depositNote.textContent = handoff.depositBuffer > 0
+          ? `30% deposit + $${handoff.depositBuffer} card/M-Pesa link fee`
+          : `30% refundable partner hold deposit`;
+      }
+
+      const slider = document.getElementById(`commission-slider`);
+      const numInput = document.getElementById(`commission-number`);
+      if (slider) slider.value = String(handoff.commissionPct);
+      if (numInput) numInput.value = String(handoff.commissionPct);
+
+      const fitBox = document.getElementById(`budget-fit-box`);
+      const fitText = document.getElementById(`budget-fit-text`);
+      if (fitBox && fitText) {
+        const diff = fin.total - handoff.targetBudget;
+        if (diff > 0) {
+          fitBox.className = `budget-fit-box is-over`;
+          fitText.textContent = `Quote (${formatUSD(fin.total)}) is ${formatUSD(diff)} above ${handoff.travelerName.split(` `)[0]}'s ${formatUSD(handoff.targetBudget)} target due to peak-season rates. Note optional adjustments in WhatsApp message.`;
+        } else {
+          fitBox.className = `budget-fit-box is-within`;
+          fitText.textContent = `Quote (${formatUSD(fin.total)}) is within ${handoff.travelerName.split(` `)[0]}'s ${formatUSD(handoff.targetBudget)} target (${formatUSD(Math.abs(diff))} headroom). Ready for dispatch!`;
+        }
+      }
+
+      // WhatsApp Preview Box
+      const previewEl = document.getElementById(`wa-message-preview`);
+      if (previewEl) {
+        const manual = appState.manualPreviewEdits[handoff.id];
+        previewEl.value = manual !== undefined ? manual : buildDefaultWhatsAppText(handoff);
+      }
+
+      // Resolve Button State
+      const sendBtn = document.getElementById(`send-resolve-btn`);
+      const sendLabel = document.getElementById(`send-resolve-label`);
+      if (sendBtn && sendLabel) {
+        if (handoff.status === `resolved`) {
+          sendBtn.classList.add(`is-resolved-state`);
+          sendLabel.textContent = `Quote Sent & Handoff Resolved (Click to Resend)`;
+        } else {
+          sendBtn.classList.remove(`is-resolved-state`);
+          sendLabel.textContent = `Send Quote to Traveler via WhatsApp & Resolve`;
+        }
+      }
+    }
+
+    function renderAll() {
+      const handoff = getSelectedHandoff();
+      renderCounts();
+      renderPersonaTabs();
+      renderQueue();
+      renderBriefAndTranscript(handoff);
+      renderPartnerAccordions(handoff);
+      renderCalculatorAndDispatch(handoff);
+    }
+
+    // Hoisted Event Handlers
+    function setPersonaFilter(persona) {
+      appState.personaFilter = persona;
+      const visible = getFilteredHandoffs();
+      if (visible.length > 0 && !visible.some(h => h.id === appState.selectedId)) {
+        appState.selectedId = visible[0].id;
+      }
+      renderAll();
+      persistState();
+    }
+
+    function setStatusFilter(status) {
+      appState.statusFilter = status;
+      const visible = getFilteredHandoffs();
+      if (visible.length > 0 && !visible.some(h => h.id === appState.selectedId)) {
+        appState.selectedId = visible[0].id;
+      }
+      renderAll();
+      persistState();
+    }
+
+    function selectHandoff(id) {
+      appState.selectedId = id;
+      renderAll();
+      persistState();
+    }
+
+    function toggleTranscript() {
+      appState.transcriptExpanded = !appState.transcriptExpanded;
+      const handoff = getSelectedHandoff();
+      renderBriefAndTranscript(handoff);
+      persistState();
+    }
+
+    function togglePartnerAccordion(partnerId) {
+      const handoff = getSelectedHandoff();
+      if (!handoff) return;
+      const partner = handoff.partners.find(p => p.id === partnerId);
+      if (!partner) return;
+      partner.expanded = !partner.expanded;
+      renderPartnerAccordions(handoff);
+      persistState();
+    }
+
+    function toggleLineItem(partnerId, itemId, isChecked) {
+      const handoff = getSelectedHandoff();
+      if (!handoff) return;
+      const partner = handoff.partners.find(p => p.id === partnerId);
+      if (!partner) return;
+      const item = partner.items.find(i => i.id === itemId);
+      if (!item) return;
+      item.included = Boolean(isChecked);
+      renderPartnerAccordions(handoff);
+      renderCalculatorAndDispatch(handoff);
+      persistState();
+    }
+
+    function updateLinePrice(partnerId, itemId, rawVal) {
+      const handoff = getSelectedHandoff();
+      if (!handoff) return;
+      const partner = handoff.partners.find(p => p.id === partnerId);
+      if (!partner) return;
+      const item = partner.items.find(i => i.id === itemId);
+      if (!item) return;
+      const parsed = Math.max(0, Number(rawVal) || 0);
+      item.price = parsed;
+      renderPartnerAccordions(handoff);
+      renderCalculatorAndDispatch(handoff);
+      persistState();
+    }
+
+    function syncCommissionFromSlider(val) {
+      const handoff = getSelectedHandoff();
+      if (!handoff) return;
+      const clamped = Math.min(20, Math.max(10, Number(val) || 15));
+      handoff.commissionPct = clamped;
+      const numEl = document.getElementById(`commission-number`);
+      if (numEl) numEl.value = String(clamped);
+      renderCalculatorAndDispatch(handoff);
+      persistState();
+    }
+
+    function syncCommissionFromNumber(val) {
+      const handoff = getSelectedHandoff();
+      if (!handoff) return;
+      const clamped = Math.min(20, Math.max(10, Number(val) || 15));
+      handoff.commissionPct = clamped;
+      const sliderEl = document.getElementById(`commission-slider`);
+      if (sliderEl) sliderEl.value = String(clamped);
+      renderCalculatorAndDispatch(handoff);
+      persistState();
+    }
+
+    function toggleCustomItemDrawer() {
+      const drawer = document.getElementById(`custom-item-drawer`);
+      if (!drawer) return;
+      appState.customDrawerOpen = !appState.customDrawerOpen;
+      drawer.hidden = !appState.customDrawerOpen;
+      const feedback = document.getElementById(`custom-item-feedback`);
+      if (feedback) feedback.textContent = ``;
+    }
+
+    function addCustomLineItem() {
+      const handoff = getSelectedHandoff();
+      if (!handoff) return;
+      const partnerSelect = document.getElementById(`custom-partner-select`);
+      const titleInput = document.getElementById(`custom-item-title`);
+      const priceInput = document.getElementById(`custom-item-price`);
+      const feedback = document.getElementById(`custom-item-feedback`);
+
+      const partnerId = partnerSelect ? partnerSelect.value : ``;
+      const title = titleInput ? titleInput.value.trim() : ``;
+      const price = priceInput ? Math.max(0, Number(priceInput.value) || 0) : 0;
+
+      if (!title) {
+        if (feedback) feedback.textContent = `Enter an inclusion description before adding.`;
+        return;
+      }
+
+      const partner = handoff.partners.find(p => p.id === partnerId);
+      if (!partner) return;
+
+      partner.items.push({
+        id: `custom-${Date.now()}`,
+        title: title,
+        notes: `Custom designer inclusion • Added Dec 05, 2026`,
+        price: price,
+        included: true
+      });
+      partner.expanded = true;
+
+      if (titleInput) titleInput.value = ``;
+      if (feedback) feedback.textContent = `Added "${title}" (${formatUSD(price)}) to ${partner.name}.`;
+      renderPartnerAccordions(handoff);
+      renderCalculatorAndDispatch(handoff);
+      persistState();
+    }
+
+    function handleResetQuote(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Click again to reset`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Reset Default Quote`;
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Reset Default Quote`;
+
+      const handoff = getSelectedHandoff();
+      const freshDefaults = cloneDefaults();
+      const freshMatch = freshDefaults.find(d => d.id === handoff.id);
+      if (freshMatch) {
+        const idx = appState.handoffs.findIndex(h => h.id === handoff.id);
+        if (idx !== -1) {
+          appState.handoffs[idx] = freshMatch;
+        }
+        delete appState.manualPreviewEdits[handoff.id];
+      }
+      renderAll();
+      persistState();
+      showToast(`Quote Reset`, `Restored verified default partner rates for ${handoff.travelerName}.`);
+    }
+
+    function handleManualPreviewEdit(val) {
+      const handoff = getSelectedHandoff();
+      if (!handoff) return;
+      appState.manualPreviewEdits[handoff.id] = val;
+      persistState();
+    }
+
+    function regenerateWhatsAppPreview() {
+      const handoff = getSelectedHandoff();
+      if (!handoff) return;
+      delete appState.manualPreviewEdits[handoff.id];
+      renderCalculatorAndDispatch(handoff);
+      persistState();
+      showToast(`Message Synced`, `WhatsApp preview updated from current calculator totals.`);
+    }
+
+    function exportQuoteBrief() {
+      const handoff = getSelectedHandoff();
+      if (!handoff) return;
+      const fin = computeFinancials(handoff);
+      const previewEl = document.getElementById(`wa-message-preview`);
+      const body = previewEl ? previewEl.value : buildDefaultWhatsAppText(handoff);
+      const content = `LAWI VACATIONS & SAFARIS — DESIGNER QUOTE BRIEF\nHandoff ID: ${handoff.id}\nTraveler: ${handoff.travelerName} (${handoff.phone})\nDates: ${handoff.travelDates} | ${handoff.pax} Pax\nPartner Net: ${formatUSD(fin.net)}\nLawi Commission (${handoff.commissionPct}%): ${formatUSD(fin.commission)}\nTotal Official Quote: ${formatUSD(fin.total)} (${formatUSD(fin.perPerson)} pp)\nSuggested 30% Deposit: ${formatUSD(fin.deposit)}\n\n--- WHATSAPP MESSAGE ---\n${body}\n`;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `lawi-quote-${handoff.id}.txt`
+        });
+      }
+      showToast(`Brief Exported`, `Downloaded quote summary lawi-quote-${handoff.id}.txt.`);
+    }
+
+    function sendQuoteAndResolve() {
+      const handoff = getSelectedHandoff();
+      if (!handoff) return;
+      const fin = computeFinancials(handoff);
+
+      handoff.status = `resolved`;
+      const deskPill = document.getElementById(`desk-status-text`);
+      if (deskPill) {
+        deskPill.textContent = `Quote Dispatched • ${handoff.id}`;
+      }
+
+      renderAll();
+      persistState();
+
+      showToast(
+        `Quote Sent via WhatsApp & Handoff Resolved`,
+        `Official quote (${formatUSD(fin.total)}) dispatched to ${handoff.travelerName} (${handoff.phone}). Bot state updated and ${handoff.id} marked resolved.`
+      );
+    }
+
+    function showToast(title, desc) {
+      const banner = document.getElementById(`toast-banner`);
+      const titleEl = document.getElementById(`toast-title`);
+      const descEl = document.getElementById(`toast-desc`);
+      if (!banner || !titleEl || !descEl) return;
+
+      titleEl.textContent = title;
+      descEl.textContent = desc;
+      banner.hidden = false;
+      requestAnimationFrame(() => {
+        banner.classList.add(`is-visible`);
+      });
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        hideToast();
+      }, 6000);
+    }
+
+    function hideToast() {
+      const banner = document.getElementById(`toast-banner`);
+      if (!banner) return;
+      banner.classList.remove(`is-visible`);
+      setTimeout(() => {
+        if (!banner.classList.contains(`is-visible`)) {
+          banner.hidden = true;
+        }
+      }, 240);
+    }
+
+    async function initDashboard() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && Array.isArray(saved.handoffs) && saved.handoffs.length > 0) {
+            appState = Object.assign(appState, saved);
+          }
+        }
+      } catch (err) {
+        // Use clean initial state
+      }
+
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initDashboard);
+  </script>
+</body>
+</html>
