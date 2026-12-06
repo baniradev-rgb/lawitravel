@@ -1,6 +1,11 @@
 # Web Framework & Server (Required for Railway auto-detection)
 fastapi>=0.100.0
 uvicorn[standard]>=0.20.0
+httpx
+pandas
+openpyxl
+sqlalchemy
+
 
 # Core AI & Logic Dependencies
 langgraph>=1.0
