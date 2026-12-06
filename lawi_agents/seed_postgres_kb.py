@@ -249,7 +249,7 @@ def seed_knowledge_base(excel_file_path="lawi_travel_knowledge_base.xlsx"):
         df.to_sql(
             table_name,
             engine,
-            if_exists="append",
+            if_exists="replace",
             index=False,
             method="multi",
             chunksize=500
