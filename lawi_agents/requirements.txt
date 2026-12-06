@@ -5,6 +5,7 @@ httpx
 pandas
 openpyxl
 sqlalchemy
+psycopg2
 
 
 # Core AI & Logic Dependencies
