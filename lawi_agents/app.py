@@ -54,6 +54,37 @@ app = FastAPI(
 )
 
 # ------------------------------------------------------------------------------
+# 1. Flight Sub Agent
+# ------------------------------------------------------------------------------
+from langgraph.graph import StateGraph, END
+from flight_agent import flight_agent_node, should_route_to_flight_agent
+
+# 1. Initialize StateGraph
+builder = StateGraph(AgentState)
+
+# 2. Add Persona & Sub-Agent Nodes
+builder.add_node("concierge_router", concierge_router_node)
+builder.add_node("flight_logistics", flight_agent_node)
+
+# 3. Add Conditional Routing Edge
+builder.add_conditional_edges(
+    "concierge_router",
+    should_route_to_flight_agent,
+    {
+        True: "flight_logistics",
+        False: END
+    }
+)
+
+# 4. Connect Flight Sub-Agent back to END (or return to persona summary)
+builder.add_edge("flight_logistics", END)
+
+# 5. Compile Graph with PostgresSaver Checkpointer
+graph = builder.compile(checkpointer=checkpointer)
+
+
+
+# ------------------------------------------------------------------------------
 # 1. Environment Configuration & Fallback Memory Stores
 # ------------------------------------------------------------------------------
 WHATSAPP_TOKEN = os.getenv("WHATSAPP_ACCESS_TOKEN")
