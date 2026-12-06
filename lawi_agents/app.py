@@ -5,11 +5,6 @@ Production FastAPI server connecting the Web Chat Widget (Netlify) and
 Meta Cloud API (WhatsApp Business) to the LangGraph multi-agent system.
 
 Features:
-1. Web Chat API (/api/chat) for Netlify frontend.
-2. Meta WhatsApp Webhooks (/api/whatsapp/webhook) for receiving & sending messages.
-3. Multi-persona routing (Amara, Kito, Thandi).
-4. CORS middleware, health checks, and thread state management.
-5. Consent & human handoff detection logic.
 1. Native PostgreSQL Integration via db_helpers.py replacing Excel lookups with high-performance SQL queries.
 2. Web Chat API (/api/chat) supporting 5 specialized AI personas & multi-region concierges.
 3. Meta WhatsApp Webhooks (/api/whatsapp/webhook) for receiving & sending messages, images, and PDF quotes.
@@ -102,14 +97,14 @@ MEMORY_CONVERSATION_THREADS_DB = {
 }
 
 # ------------------------------------------------------------------------------
-# 2. CORS Configuration (Allows Netlify Frontend & Local Dev to connect)
+# 2. CORS Configuration
 # ------------------------------------------------------------------------------
 ALLOWED_ORIGINS = [
     "https://lawitravel.com",
     "https://www.lawitravel.com",
     "http://localhost:3000",
     "http://localhost:5173",
-    "*"  # Adjust in strict production environments
+    "*"
 ]
 
 app.add_middleware(
@@ -456,9 +451,6 @@ async def resolve_handoff(thread_id: str, req: ResolveHandoffRequest):
         "whatsapp_send_status": send_result
     }
 
-# ------------------------------------------------------------------------------
-# 7. Local Direct Server Execution
-# ------------------------------------------------------------------------------
 if __name__ == "__main__":
     import uvicorn
     port = int(os.getenv("PORT", 8000))
