@@ -57,7 +57,7 @@ app = FastAPI(
 # 1. Flight Sub Agent
 # ------------------------------------------------------------------------------
 from typing import TypedDict, List, Dict, Any, Optional
-from langgraph.graph import StateGraph, END
+from langgraph.graph import StateGraph, START, END
 from flight_agent import flight_agent_node, should_route_to_flight_agent
 
 # 1. Define the LangGraph State Schema
@@ -65,20 +65,25 @@ class AgentState(TypedDict, total=False):
     messages: List[Dict[str, Any]]
     active_persona: str
     thread_id: str
-    traveler_passport: Optional[str]
-    flight_intent_detected: bool
-    flight_query: Optional[Dict[str, Any]]
     flight_response: Optional[str]
     affiliate_url: Optional[str]
-    transit_warning: Optional[str]
-    bush_flight_alert: Optional[str]
 
-# 2. Now initialize StateGraph with the defined AgentState
+# 2. Define the Router / Persona Handler Function
+def concierge_router_node(state: AgentState) -> Dict[str, Any]:
+    """Handles incoming message routing and persona dispatch."""
+    return state
+
+# 3. Build the StateGraph
 builder = StateGraph(AgentState)
 
-# 3. Add nodes and edges
+# ⚠️ STEP A: You MUST add both nodes first!
+builder.add_node("concierge_router", concierge_router_node)
 builder.add_node("flight_logistics", flight_agent_node)
 
+# ⚠️ STEP B: Set the Entry Point to concierge_router
+builder.add_edge(START, "concierge_router")
+
+# ⚠️ STEP C: Now add conditional routing from concierge_router to flight_logistics
 builder.add_conditional_edges(
     "concierge_router",
     should_route_to_flight_agent,
@@ -87,9 +92,11 @@ builder.add_conditional_edges(
         False: END
     }
 )
+
+# ⚠️ STEP D: Route flight_logistics output to END
 builder.add_edge("flight_logistics", END)
 
-# 4. Compile the graph
+# 4. Compile the Graph
 graph = builder.compile()
 
 
