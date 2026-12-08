@@ -3,7 +3,7 @@ FROM python:3.12-slim
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1
 WORKDIR /app
 COPY requirements-prod.txt ./
-RUN pip install -r requirements-prod.txt
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core && rm -rf /var/lib/apt/lists/* && pip install -r requirements-prod.txt
 COPY lawi ./lawi
 COPY scripts ./scripts
 COPY sql ./sql
