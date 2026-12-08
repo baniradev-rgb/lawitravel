@@ -111,12 +111,46 @@ window.LAWI_DATA = {
         "Licensed local operator on the ground"
       ],
       "priceFrom": null,
+      "priceTo": null,
       "currency": "USD",
       "basis": "per person sharing",
       "verifiedOn": null,
       "photo": "assets/photos/maasai-mara.jpg",
-      "photoAlt": "Acacia tree and savannah in the Maasai Mara",
-      "draft": true
+      "photoAlt": "Wildebeest on the Maasai Mara plains with a safari vehicle and a hot air balloon",
+      "draft": true,
+      "nights": 4,
+      "places": [
+        "Nairobi, Kenya",
+        "Maasai Mara, Kenya"
+      ],
+      "about": "Kenya's capital for arrival and briefing, then the Maasai Mara for classic savannah game viewing.",
+      "plan": [
+        {
+          "place": "Nairobi",
+          "title": "Arrive and settle in",
+          "text": "Meet your operator, transfer to your hotel and talk through the trip."
+        },
+        {
+          "place": "Nairobi to Maasai Mara",
+          "title": "Into the Mara",
+          "text": "Travel to your camp or lodge and head out on a first game drive."
+        },
+        {
+          "place": "Maasai Mara",
+          "title": "Full day of game drives",
+          "text": "Early and late drives with a local guide, with rest time in between."
+        },
+        {
+          "place": "Maasai Mara",
+          "title": "Last morning in the Mara",
+          "text": "A final morning drive, then time at camp before you pack up."
+        },
+        {
+          "place": "Maasai Mara to Nairobi",
+          "title": "Return and depart",
+          "text": "Travel back to Nairobi for your onward flight."
+        }
+      ]
     },
     {
       "id": "amani-bush-beach-8",
@@ -130,12 +164,61 @@ window.LAWI_DATA = {
         "Connections planned by your operator"
       ],
       "priceFrom": null,
+      "priceTo": null,
       "currency": "USD",
       "basis": "per person sharing",
       "verifiedOn": null,
       "photo": "assets/photos/zanzibar.jpg",
-      "photoAlt": "Turquoise water and white sand on Zanzibar",
-      "draft": true
+      "photoAlt": "Turquoise water, white sand and thatched shades on a Zanzibar beach",
+      "draft": true,
+      "nights": 7,
+      "places": [
+        "Maasai Mara, Kenya",
+        "Zanzibar, Tanzania"
+      ],
+      "about": "Savannah first, then the Indian Ocean. Your operator plans the connection between the Mara and the island.",
+      "plan": [
+        {
+          "place": "Nairobi",
+          "title": "Arrive in Nairobi",
+          "text": "Meet your operator and transfer to your hotel."
+        },
+        {
+          "place": "Nairobi to Maasai Mara",
+          "title": "Head to the Mara",
+          "text": "Travel to camp and take a first game drive."
+        },
+        {
+          "place": "Maasai Mara",
+          "title": "Full day of game drives",
+          "text": "Time with a local guide in the reserve."
+        },
+        {
+          "place": "Maasai Mara",
+          "title": "Final Mara morning",
+          "text": "A last drive, then onward travel as planned by your operator."
+        },
+        {
+          "place": "Mara to Zanzibar",
+          "title": "Safari to sea",
+          "text": "Connections to Zanzibar arranged by your operator."
+        },
+        {
+          "place": "Zanzibar",
+          "title": "Beach day",
+          "text": "Slow time by the water, with options your operator can add."
+        },
+        {
+          "place": "Zanzibar",
+          "title": "Beach day",
+          "text": "Swim, rest or explore at your own pace."
+        },
+        {
+          "place": "Zanzibar",
+          "title": "Depart",
+          "text": "Transfer for your onward flight."
+        }
+      ]
     },
     {
       "id": "nia-ghana-7",
@@ -149,12 +232,56 @@ window.LAWI_DATA = {
         "Hotel stays and ground transfers"
       ],
       "priceFrom": null,
+      "priceTo": null,
       "currency": "USD",
       "basis": "per person sharing",
       "verifiedOn": null,
       "photo": "assets/photos/ghana.jpg",
-      "photoAlt": "Cape Coast Castle and the Atlantic shoreline in Ghana",
-      "draft": true
+      "photoAlt": "Drummers with large carved drums at a ceremony in Ghana",
+      "draft": true,
+      "nights": 6,
+      "places": [
+        "Accra, Ghana",
+        "Cape Coast, Ghana"
+      ],
+      "about": "The capital for city life and history, and the Cape Coast shoreline for heritage sites and the Atlantic.",
+      "plan": [
+        {
+          "place": "Accra",
+          "title": "Arrive in Accra",
+          "text": "Meet your guide and transfer to your hotel."
+        },
+        {
+          "place": "Accra",
+          "title": "Accra heritage and city",
+          "text": "Visit heritage sites with a local guide."
+        },
+        {
+          "place": "Accra to Cape Coast",
+          "title": "Travel to the coast",
+          "text": "Ground transfer to Cape Coast and an evening on the shore."
+        },
+        {
+          "place": "Cape Coast",
+          "title": "Cape Coast heritage sites",
+          "text": "A guided day at the historic sites along the coast."
+        },
+        {
+          "place": "Cape Coast",
+          "title": "Food and local experiences",
+          "text": "Local food, markets and time with community guides."
+        },
+        {
+          "place": "Accra",
+          "title": "Back to Accra",
+          "text": "Return by road, with time for family or shopping."
+        },
+        {
+          "place": "Accra",
+          "title": "Depart",
+          "text": "Transfer for your onward flight."
+        }
+      ]
     },
     {
       "id": "lelato-okavango-6",
@@ -168,12 +295,51 @@ window.LAWI_DATA = {
         "Charter flights arranged by your operator"
       ],
       "priceFrom": null,
+      "priceTo": null,
       "currency": "USD",
       "basis": "per person sharing",
       "verifiedOn": null,
       "photo": "assets/photos/okavango.jpg",
-      "photoAlt": "Waterways and reeds of the Okavango Delta",
-      "draft": true
+      "photoAlt": "Elephants wading through the Okavango Delta at sunset",
+      "draft": true,
+      "nights": 5,
+      "places": [
+        "Maun, Botswana",
+        "Okavango Delta, Botswana"
+      ],
+      "about": "A fly-in itinerary: you reach the Delta by small charter flight and stay at remote camps.",
+      "plan": [
+        {
+          "place": "Maun",
+          "title": "Arrive in Maun",
+          "text": "Meet your operator and prepare for the flight into the Delta."
+        },
+        {
+          "place": "Maun to Okavango Delta",
+          "title": "Fly into the Delta",
+          "text": "A charter flight to your first camp, then an afternoon activity."
+        },
+        {
+          "place": "Okavango Delta",
+          "title": "Water and land activities",
+          "text": "Guided time on the water and on land."
+        },
+        {
+          "place": "Okavango Delta",
+          "title": "Water and land activities",
+          "text": "Another full day of guided activities from camp."
+        },
+        {
+          "place": "Okavango Delta",
+          "title": "Final Delta morning",
+          "text": "A last activity before a charter flight out."
+        },
+        {
+          "place": "Maun",
+          "title": "Depart",
+          "text": "Transfer for your onward flight."
+        }
+      ]
     },
     {
       "id": "thandi-cape-5",
@@ -187,12 +353,104 @@ window.LAWI_DATA = {
         "Hotel stays and private transfers"
       ],
       "priceFrom": null,
+      "priceTo": null,
       "currency": "USD",
       "basis": "per person sharing",
       "verifiedOn": null,
       "photo": "assets/photos/cape-town.jpg",
-      "photoAlt": "Table Mountain above Cape Town",
-      "draft": true
+      "photoAlt": "A Cape Dutch estate among vineyards in the Winelands",
+      "draft": true,
+      "nights": 4,
+      "places": [
+        "Cape Town, South Africa",
+        "Franschhoek, South Africa"
+      ],
+      "about": "The city beneath Table Mountain, plus a day in the Franschhoek Winelands.",
+      "plan": [
+        {
+          "place": "Cape Town",
+          "title": "Arrive in Cape Town",
+          "text": "Private transfer to your hotel."
+        },
+        {
+          "place": "Cape Town",
+          "title": "Cape Town sights",
+          "text": "A day of city sights with a local guide."
+        },
+        {
+          "place": "Franschhoek",
+          "title": "Winelands day",
+          "text": "Vineyards and tastings in the Franschhoek area."
+        },
+        {
+          "place": "Cape Town",
+          "title": "Your own pace",
+          "text": "A flexible day your designer can fill to your interests."
+        },
+        {
+          "place": "Cape Town",
+          "title": "Depart",
+          "text": "Private transfer for your onward flight."
+        }
+      ]
+    },
+    {
+      "id": "amani-malawi-6",
+      "persona": "amani",
+      "title": "6-Day Lake Malawi Beach & Wildlife Escape",
+      "days": 6,
+      "regions": "Lake Malawi, Liwonde National Park",
+      "inclusions": [
+        "Lakeshore lodge stay with beach days",
+        "Boat safari on the Shire River in Liwonde",
+        "Transfers arranged by your operator"
+      ],
+      "priceFrom": null,
+      "priceTo": null,
+      "currency": "USD",
+      "basis": "per person sharing",
+      "verifiedOn": null,
+      "photo": "assets/photos/lake-malawi.jpg",
+      "photoAlt": "Clear turquoise water and a boat off a rocky shore on Lake Malawi",
+      "draft": true,
+      "nights": 5,
+      "places": [
+        "Lake Malawi",
+        "Liwonde National Park"
+      ],
+      "about": "Warm freshwater beaches on Lake Malawi, then wildlife viewing by boat on the Shire River in Liwonde.",
+      "plan": [
+        {
+          "place": "Malawi",
+          "title": "Arrive in Malawi",
+          "text": "Meet your operator and transfer to your first stay."
+        },
+        {
+          "place": "Lake Malawi",
+          "title": "To the lakeshore",
+          "text": "Travel to your lakeshore lodge and settle in by the water."
+        },
+        {
+          "place": "Lake Malawi",
+          "title": "Beach day",
+          "text": "Swim, paddle or simply rest on the shore."
+        },
+        {
+          "place": "Lake Malawi",
+          "title": "Beach day",
+          "text": "More time at the lake, with activities your operator can add."
+        },
+        {
+          "place": "Liwonde National Park",
+          "title": "Boat safari",
+          "text": "A boat safari on the Shire River in Liwonde."
+        },
+        {
+          "place": "Malawi",
+          "title": "Depart",
+          "text": "Transfer for your onward flight."
+        }
+      ]
     }
   ],
   "budgets": [

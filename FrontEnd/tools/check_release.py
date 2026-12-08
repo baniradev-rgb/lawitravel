@@ -21,6 +21,8 @@ for f in ('index.html', 'privacy.html'):
     if re.search(r'\sstyle\s*=', h): blockers.append(f'{f}: inline style attribute found. The Content-Security-Policy in netlify.toml blocks it.')
     if re.search(r'<script(?![^>]*(src=|type="application/ld\+json"))[^>]*>', h): blockers.append(f'{f}: inline <script> found. The Content-Security-Policy blocks it.')
 for t in D['packages']:
+    if len(t.get('plan', [])) != t['days']: blockers.append(f'data.js: package "{t["id"]}" has {len(t.get("plan", []))} plan days but days = {t["days"]}.')
+    if t.get('priceTo') is not None and (t.get('priceFrom') is None or t['priceTo'] < t['priceFrom']): blockers.append(f'data.js: package "{t["id"]}" has a priceTo without a valid priceFrom.')
     if t.get('priceFrom') is not None and not t.get('verifiedOn'): blockers.append(f'data.js: package "{t["id"]}" shows a price with no "verifiedOn" date. Rates must carry a last-verified date.')
 for x in D['trust'].get('partners', []):
     if x.get('verified') and not x.get('evidence'): blockers.append(f'data.js: partner badge "{x.get("label")}" is marked verified without "evidence" (licence number or registry link). Do not show badges you cannot prove.')

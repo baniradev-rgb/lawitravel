@@ -59,12 +59,22 @@ def run():
     with sync_playwright() as p:
         b = p.chromium.launch()
 
+        # ---------------- price range per person, counting nights (verified rates only)
+        d = open(os.path.join(ROOT, 'assets/js/data.js'), encoding='utf-8').read()
+        d = d.replace('"priceFrom": null,\n      "priceTo": null,', '"priceFrom": 1200,\n      "priceTo": 1600,', 1).replace('"verifiedOn": null,', '"verifiedOn": "1 Jan 2027",', 1)
+        ctx2 = b.new_context(); pgp = ctx2.new_page()
+        pgp.route('**/assets/js/data.js', lambda r: r.fulfill(body=d, content_type='application/javascript'))
+        pgp.goto(base + '/index.html'); pgp.wait_for_selector('body[data-ready="true"]')
+        rt = pgp.locator('.trip').first.locator('.rate').inner_text()
+        check('a verified range shows per person, with the per-night range for the nights', '$1,200 to $1,600' in rt and '4 nights' in rt and '$300 to $400 per person per night' in rt and 'Verified 1 Jan 2027' in rt, rt)
+        ctx2.close()
+
         # ---------------- structure and basics (desktop)
         s = Site(b, base); pg = s.open()
         check('page title and h1', 'Lawi' in pg.title() and 'Curated by AI Concierges' in pg.inner_text('h1'))
         check('AI disclosure strip is on the page', 'AI Travel Concierge for Lawi Vacations and Safaris' in pg.inner_text('.ai-strip'))
         check('nav anchors resolve to sections', all(pg.query_selector(f'section#{i}') for i in ('trips', 'personas', 'about', 'faq')))
-        check('5 persona tabs, 5 trip cards, 7 FAQ items', pg.locator('.persona-tab').count() == 5 and pg.locator('.trip').count() == 5 and pg.locator('details.faq').count() == 7)
+        check('5 persona tabs, 6 trip cards, 7 FAQ items', pg.locator('.persona-tab').count() == 5 and pg.locator('.trip').count() == 6 and pg.locator('details.faq').count() == 7)
         check('no placeholder "#" WhatsApp links when a number is set', pg.locator('a[href="#whatsapp-not-configured"]').count() == 0)
         hero = pg.get_attribute('a[data-wa="hero"]', 'href')
         check('hero CTA is a wa.me link with the default persona', hero.startswith(f'https://wa.me/{NUMBER}?text=') and 'Kito' in hero, hero)
@@ -81,7 +91,17 @@ def run():
         check('arrow keys move between persona tabs', pg.get_attribute('#tab-lelato', 'aria-selected') == 'true')
         trip_href = pg.get_attribute('.trip[data-persona="thandi"] a.btn', 'href')
         check('trip CTA prefill names the concierge and the trip', 'Thandi' in trip_href and 'Cape%20Town' in trip_href, trip_href)
-        check('rates are not invented: no price shown until real rates exist', pg.locator('.trip .rate-on-request').count() == 5 and '$' not in pg.inner_text('#trip-grid'))
+        check('rates are not invented: no price shown until real rates exist', pg.locator('.trip .rate-on-request').count() == 6 and '$' not in pg.inner_text('#trip-grid'))
+        first = pg.locator('.trip').first
+        wa_w, more_w = first.locator('.trip-side a.btn').bounding_box()['width'], first.locator('.trip-more').bounding_box()['width']
+        check('the Ask and More details buttons are the same length', abs(wa_w - more_w) < 1.5, f'{wa_w} vs {more_w}')
+        check('trip details start collapsed', first.locator('.trip-detail').is_hidden() and first.locator('.trip-more').get_attribute('aria-expanded') == 'false')
+        first.locator('.trip-more').click()
+        check('More details opens a timeline: arrival and departure icons, numbered trip days',
+              first.locator('.trip-detail').is_visible() and first.locator('.tl-travel').count() == 2 and first.locator('.tl-day').count() == 3
+              and 'Hide details' in first.locator('.trip-more').inner_text() and 'destination details' in first.locator('.trip-detail').inner_text().lower())
+        first.locator('.trip-more').click()
+        check('Hide details collapses it again', first.locator('.trip-detail').is_hidden())
         check('rates note avoids claiming a verification date', 'last verified' not in pg.inner_text('#rates-note'))
         check('no cookies or storage used', len(pg.context.cookies()) == 0 and pg.evaluate('localStorage.length + sessionStorage.length') == 0)
         check('only same-origin requests (no third parties)', all(u.startswith(base) or u.startswith('data:') for u in s.requests), str([u for u in s.requests if not u.startswith(base)][:3]))

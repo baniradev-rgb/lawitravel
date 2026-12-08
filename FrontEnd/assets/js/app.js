@@ -93,21 +93,66 @@
       ? "Indicative 'from' rates, last verified " + label + '. Binding quotes come from licensed operators after they confirm your dates and group.'
       : 'Rates are shared by your concierge. Final binding quotes come from licensed operators after they confirm your dates and group.';
   }
+  function money(n, cur) { return new Intl.NumberFormat('en-US', { style: 'currency', currency: cur, maximumFractionDigits: 0 }).format(n); }
+  function planeIcon(deg) {
+    var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), g = document.createElementNS(NS, 'g'), path = document.createElementNS(NS, 'path');
+    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '20'); svg.setAttribute('height', '20'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('fill', 'currentColor');
+    g.setAttribute('transform', 'rotate(' + deg + ' 12 12)');
+    path.setAttribute('d', 'M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z');
+    g.append(path); svg.append(g); return svg;
+  }
+  function rateBlock(t, nights) {
+    var nightsLine = nights + (nights === 1 ? ' night' : ' nights');
+    if (t.priceFrom != null && t.verifiedOn) {
+      var lo = t.priceFrom, hi = t.priceTo != null ? t.priceTo : t.priceFrom, same = lo === hi;
+      var per = Math.round(lo / nights), perHi = Math.round(hi / nights);
+      return h('p', { class: 'rate' }, same ? 'From ' : 'Range ',
+        h('strong', { text: same ? money(lo, t.currency) : money(lo, t.currency) + ' to ' + money(hi, t.currency) }), ' ' + t.basis,
+        h('small', { text: nightsLine + ': about ' + (same ? money(per, t.currency) : money(per, t.currency) + ' to ' + money(perHi, t.currency)) + ' per person per night.' }),
+        h('small', { text: "Indicative rate. Verified " + t.verifiedOn + '. Binding quote from the operator.' }));
+    }
+    return h('p', { class: 'rate' }, h('span', { class: 'rate-on-request', text: 'Rate on request' }),
+      h('small', { text: nightsLine + '. Your concierge shares an indicative per-person range for your dates, and the operator confirms the binding quote.' }));
+  }
+  function planItems(t) {
+    var last = t.plan.length - 1, n = 0;
+    return t.plan.map(function (d, i) {
+      var marker;
+      if (i === 0) marker = h('span', { class: 'tl-travel', role: 'img', 'aria-label': 'Arrival' }, planeIcon(125));
+      else if (i === last) marker = h('span', { class: 'tl-travel', role: 'img', 'aria-label': 'Departure' }, planeIcon(55));
+      else { n += 1; marker = h('span', { class: 'tl-day' }, h('small', { text: 'DAY' }), String(n)); }
+      var where = (i === 0 ? 'Arrival \u00b7 ' : i === last ? 'Departure \u00b7 ' : '') + d.place;
+      return h('li', null, marker, h('div', { class: 'tl-body' }, h('span', { class: 'tl-place', text: where }), h('strong', { text: d.title }), h('span', { class: 'tl-text', text: d.text })));
+    });
+  }
   function renderTrips() {
     var grid = $('#trip-grid'); grid.textContent = '';
     packages.forEach(function (t) {
-      var p = personaOf(t.persona), money = t.priceFrom != null && t.verifiedOn;
+      var p = personaOf(t.persona), nights = t.nights || Math.max(t.days - 1, 1), tripDays = Math.max(t.plan.length - 2, 0);
       var pill = h('span', { class: 'pill trip-persona', text: p.name }); accentVars(pill, p);
-      var photo = h('div', { class: 'trip-photo', role: 'img', 'aria-label': t.photoAlt, 'data-photo': t.photo }, h('span', { class: 'duration', text: t.days + ' days' }), pill);
-      var rate = money
-        ? h('p', { class: 'rate' }, 'From ', h('strong', { text: new Intl.NumberFormat('en-US', { style: 'currency', currency: t.currency, maximumFractionDigits: 0 }).format(t.priceFrom) }), ' ' + t.basis,
-            h('small', { text: "Indicative 'from' rate. Verified " + t.verifiedOn + '. Binding quote from the operator.' }))
-        : h('p', { class: 'rate' }, h('span', { class: 'rate-on-request', text: 'Rate on request' }), h('small', { text: 'Your concierge shares an indicative rate. The operator confirms the binding quote.' }));
-      var link = h('a', { class: 'btn btn-primary', href: waUrl(tripText(t)), text: 'Ask ' + p.name + ' about this trip' });
-      if (link.getAttribute('href') !== NOT_SET) { link.setAttribute('target', '_blank'); link.setAttribute('rel', 'noopener'); }
-      var card = h('article', { class: 'trip glass', 'data-persona': t.persona },
-        photo, h('div', { class: 'trip-body' }, h('h3', { text: t.title }), h('p', { class: 'trip-regions', text: t.regions }),
-          h('ul', null, t.inclusions.map(function (i) { return h('li', { text: i }); })), rate, link));
+      var photo = h('div', { class: 'trip-photo', role: 'img', 'aria-label': t.photoAlt, 'data-photo': t.photo }, h('span', { class: 'duration', text: t.days + ' days' }));
+      var ask = h('a', { class: 'btn btn-primary', href: waUrl(tripText(t)), text: 'Ask ' + p.name + ' about this trip' });
+      if (ask.getAttribute('href') !== NOT_SET) { ask.setAttribute('target', '_blank'); ask.setAttribute('rel', 'noopener'); }
+      var detailId = 'trip-detail-' + t.id, label = h('span', { text: 'More details' });
+      var more = h('button', { class: 'btn btn-ghost trip-more', type: 'button', 'aria-expanded': 'false', 'aria-controls': detailId }, label);
+      var detail = h('div', { class: 'trip-detail', id: detailId, hidden: true },
+        h('div', { class: 'trip-plan' }, h('h4', { text: 'Day by day: ' + tripDays + ' trip days, plus arrival and departure' }), h('ol', { class: 'timeline' }, planItems(t))),
+        h('aside', { class: 'trip-about' }, h('h4', { text: 'Destination details' }),
+          h('ul', { class: 'chips' }, t.places.map(function (x) { return h('li', { text: x }); })),
+          h('p', { text: t.about }),
+          t.draft ? h('p', { class: 'fine', text: 'Draft itinerary. ' + p.name + ' and a human designer adjust it to your dates, and the licensed operator confirms days, stops and the binding quote.' }) : null));
+      more.addEventListener('click', function () {
+        var open = more.getAttribute('aria-expanded') !== 'true';
+        more.setAttribute('aria-expanded', open ? 'true' : 'false'); detail.hidden = !open; label.textContent = open ? 'Hide details' : 'More details';
+      });
+      var card = h('article', { class: 'trip', 'data-persona': t.persona },
+        h('div', { class: 'trip-main' }, photo,
+          h('div', { class: 'trip-info' },
+            h('div', { class: 'trip-meta' }, pill, h('span', { text: t.days + ' days, ' + nights + ' nights \u00b7 ' + t.regions })),
+            h('h3', { text: t.title }),
+            h('ul', { class: 'trip-inc' }, t.inclusions.map(function (i) { return h('li', { text: i }); }))),
+          h('div', { class: 'trip-side' }, rateBlock(t, nights), ask, more)),
+        detail);
       accentVars(card, p); grid.append(card);
     });
     $all('.trip-photo[data-photo]').forEach(function (el) { loadPhoto(el, el.getAttribute('data-photo')); });
