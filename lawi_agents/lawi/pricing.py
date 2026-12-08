@@ -98,6 +98,15 @@ def quote_is_valid(quote, today=None):
     return bool(quote) and quote.get('status') == 'valid' and date.fromisoformat(quote['expires_at']) >= today
 
 
-def public_view(quote):
-    """What the traveler may see: never net rates, margins or supplier refs."""
-    return {k: v for k, v in quote.items() if k != 'internal'}
+def indicative_range(quote, band=None):
+    """Referral mode: the traveler sees an estimate range, never a binding quote."""
+    band = _d(C.ESTIMATE_BAND if band is None else band)
+    pp = _d(quote['per_person'])
+    return {'low': _r(pp * (1 - band)), 'high': _r(pp * (1 + band)), 'band': float(band)}
+
+
+def public_view(quote, referral=False):
+    """What the traveler may see: never net rates, margins or supplier refs. In referral mode there
+    is also no payment schedule, because Lawi does not take payment."""
+    drop = {'internal'} | ({'payment_schedule'} if referral else set())
+    return {k: v for k, v in quote.items() if k not in drop}

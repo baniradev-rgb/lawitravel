@@ -27,7 +27,7 @@ def settings(url, encrypted=True, **kw):
 def stage(st, thread, sup, pay, fn, setup=False):
     """One 'process lifetime': fresh pool, saver, store and graph, then closed."""
     with open_runtime(st, setup=setup) as rt:
-        return fn(make_app(rt, thread, sup, pay), rt)
+        return fn(make_app(rt, thread, sup, pay, mode='full'), rt)
 
 
 def travelers():

@@ -5,7 +5,7 @@ strict tool schemas, a deterministic booking workflow, a designer-review interru
 set and a pilot plan. Run it:
 
     pip install -r requirements.txt
-    python -m pytest -q          # 81 tests
+    python -m pytest -q          # tests (the Postgres ones run against a real database)
     python eval/run_eval.py      # 30-case evaluation set, writes eval/report.md
 
 ## What each build-order step maps to
@@ -47,3 +47,23 @@ interrupts, the evaluation harness (verified to fail when the booking gates or P
 - **Payments** use a sandbox. Use your gateway's hosted, tokenized checkout and verify its signatures.
 - **Checkpointer** is in-memory. Use `PostgresSaver` in production.
 - Only Kenya templates exist (10-day A, 7-day family B, 3-day weekend C).
+
+## Production persistence (PostgresSaver)
+`lawi/persistence.py`, `lawi/booking_store.py`, `scripts/`, `sql/roles.sql`, `docker-compose.yml`,
+`.env.example` and `docs/POSTGRES.md` add Postgres-backed checkpoints, a restart-safe booking store, an
+encrypted traveler vault, privacy-preserving thread ids, schema setup and retention. Start with
+`docs/POSTGRES.md`. Install extras with `pip install -r requirements-postgres.txt`.
+
+## HTTP service and referral mode
+`lawi/service/` is a FastAPI service that connects WhatsApp to the agents, with a **referral mode** (the default)
+that matches the website's promise: Lawi plans, a designer approves, the traveler agrees to share their details,
+and a licensed partner operator confirms prices and availability. No holds or payments in that mode.
+Start with `docs/SERVICE.md`. Try it locally without Meta: `python scripts/run_dev.py --pg` and
+`python scripts/simulate_whatsapp.py`.
+
+
+## app-v8 additions
+See `docs/APP_V8.md` (safety gate, five personas, FlightLogisticsAgent, Postgres knowledge base, consent-gated leads, handoffs with PDF quotes, the spec's REST endpoints). Env vars: `.env.example`.
+
+## Deploying
+Railway: `docs/RAILWAY.md`, `railway.toml`, `Dockerfile`, `requirements-prod.txt`.

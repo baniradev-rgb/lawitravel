@@ -1,25 +1,8 @@
-# Web Framework & Server (Required for Railway auto-detection)
-fastapi>=0.100.0
-uvicorn[standard]>=0.20.0
-httpx
-pandas
-openpyxl
-sqlalchemy
-psycopg2-binary
-
-
-# Core AI & Logic Dependencies
 langgraph>=1.0
 langchain-core
 pydantic>=2
 pytest
-
-# Production Extras (uncomment as needed for live deployment):
-asyncpg>=0.28.0
-langchain-anthropic
-langchain-mcp-adapters
-
-# PostgreSQL Driver for LangGraph PostgresSaver
-psycopg[binary]>=3.1.0
-psycopg-pool>=3.1.0
-langgraph-checkpoint-postgres>=2.0.0
+# Production extras (not needed for the offline tests):
+# langgraph-checkpoint-postgres   (PostgresSaver)
+# langchain-anthropic             (real Claude models for the agent brains)
+# langchain-mcp-adapters          (load CRM/supplier/KB tools from MCP servers)

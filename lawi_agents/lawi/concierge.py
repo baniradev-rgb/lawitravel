@@ -69,15 +69,21 @@ def handle_traveler_message(text, trip):
             'escalated': False, 'flags': flags, 'actions_taken': ['lookup_started']}
 
 
-def pretrip_pack(brief, booking):
+def pretrip_pack(brief, booking, mode='full', operator_name=None):
     items = [
         'Check entry requirements on the official government portal for your passport (your designer will confirm).',
         'Passports should be valid for at least 6 months after your travel start date.',
         'Ask a doctor or travel clinic about health requirements and vaccinations that apply to you.',
         'Keep travel and medical evacuation insurance details with you.',
-        'Download your offline pack (vouchers and itinerary PDF) before you leave coverage.',
+        ('Ask your operator for your itinerary and vouchers as soon as they confirm, and save them offline.' if mode == 'referral'
+         else 'Download your offline pack (vouchers and itinerary PDF) before you leave coverage.'),
         f'Save our 24/7 duty line: {DUTY_PHONE}.',
     ]
+    if mode == 'referral':
+        who = operator_name or 'your partner operator'
+        return {'items': items, 'message': shorten(
+            f"{who} will contact you to confirm prices and availability. Meanwhile: check entry rules for your passport, "
+            'passport validity (6 months), health checks and insurance. Ask me anything about your trip.', 300)}
     return {'items': items, 'message': shorten(
         'Your trip is confirmed! Your pre-trip checklist is ready: entry rules, passport validity, health checks, '
         'insurance and your offline pack. Reply here with any question.', 300)}

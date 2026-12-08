@@ -127,6 +127,10 @@ def ensure_schema(pool: ConnectionPool, settings: PgSettings):
             PgBookingStore(pool).create_schema()
             if settings.vault_key:
                 PgEncryptedVault(pool, settings.vault_key).create_schema()
+            from .service.store import PgServiceStore
+            PgServiceStore(pool, None).create_schema()
+            from .db_helpers import PgDb
+            PgDb(pool).create_schema()
         finally:
             lock_conn.execute('select pg_advisory_unlock(%s)', (SCHEMA_LOCK_ID,))
 
@@ -136,7 +140,10 @@ def schema_status(pool: ConnectionPool) -> dict:
         tables = {r['table_name'] for r in c.execute(
             "select table_name from information_schema.tables where table_schema = 'public'").fetchall()}
         ver = c.execute('select max(v) as v from checkpoint_migrations').fetchone()['v'] if 'checkpoint_migrations' in tables else None
-    want = {'checkpoints', 'checkpoint_blobs', 'checkpoint_writes', 'checkpoint_migrations', 'lawi_bookings'}
+    want = {'checkpoints', 'checkpoint_blobs', 'checkpoint_writes', 'checkpoint_migrations', 'lawi_bookings',
+            'lawi_inbox', 'lawi_queue', 'lawi_index', 'lawi_leads', 'destinations', 'hotels_and_lodges',
+            'experiences', 'visa_and_entry', 'seasonal_tips', 'faq', 'leads_register', 'handoffs_log', 'airport_transfers',
+            'airlines', 'car_rentals'}
     return {'ok': want <= tables, 'missing': sorted(want - tables), 'checkpoint_migration_version': ver,
             'vault_table': 'lawi_vault' in tables}
 
@@ -169,15 +176,17 @@ def open_runtime(settings: PgSettings = None, setup: bool = False):
 
 def make_deps(rt: Runtime, supplier=None, payments=None, **kw):
     """Deps whose booking workflow persists to Postgres. supplier and payments stand for the
-    EXTERNAL systems (they keep their own state across our restarts)."""
+    EXTERNAL systems (they keep their own state across our restarts). mode defaults to
+    LAWI_MODE, then 'referral'."""
     from .graph import Deps
     from .mock.supplier import SupplierMock
     from .mock.payments import PaymentSandbox
     supplier = supplier or SupplierMock(); payments = payments or PaymentSandbox()
+    mode = kw.pop('mode', None) or os.getenv('LAWI_MODE', 'referral')
     if rt.vault is None:
-        raise ConfigError('LAWI_VAULT_KEY is required to run bookings against Postgres')
-    wf = BookingWorkflow(supplier, payments, store=rt.store, vault=rt.vault)
-    return Deps(supplier=supplier, payments=payments, workflow=wf, **kw)
+        raise ConfigError('LAWI_VAULT_KEY is required to run against Postgres')
+    wf = BookingWorkflow(supplier, payments, store=rt.store, vault=rt.vault, enabled=(mode == 'full'))
+    return Deps(supplier=supplier, payments=payments, workflow=wf, mode=mode, **kw)
 
 
 def make_app(rt: Runtime, thread_id: str, supplier=None, payments=None, **deps_kw):

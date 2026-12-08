@@ -14,3 +14,5 @@ DEPOSIT_SHARE = 0.30
 FX = {'USD': 1.0, 'GBP': 0.79, 'EUR': 0.92, 'KES': 129.0, 'ZAR': 18.5,
       'TZS': 2600.0, 'UGX': 3700.0, 'RWF': 1400.0, 'ZMW': 27.0}
 DUTY_PHONE = '{DUTY_PHONE}'      # 24/7 duty line, set per deployment
+
+ESTIMATE_BAND = 0.10             # referral mode: estimate shown as -band .. +band around the computed price

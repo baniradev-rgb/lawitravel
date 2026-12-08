@@ -1,0 +1,9 @@
+{
+  "_note": "SAMPLE ENTRIES. Replace with your real, licensed partner operators. In production the service refuses to start while any entry has sample=true. Verify each licence with the issuing regulator before adding an operator (see Part 3 of the playbook).",
+  "operators": [
+    {"id": "SAMPLE-KE-1", "name": "Sample Operator A (replace)", "countries": ["KE"], "license_no": "SAMPLE-REPLACE", "license_expires": "2030-12-31",
+     "whatsapp": "", "email": "operator-a@example.com", "specialties": ["migration", "family", "honeymoon"], "active": true, "sample": true},
+    {"id": "SAMPLE-KE-2", "name": "Sample Operator B (replace)", "countries": ["KE", "TZ"], "license_no": "SAMPLE-REPLACE", "license_expires": "2030-12-31",
+     "whatsapp": "", "email": "operator-b@example.com", "specialties": ["beach", "culture", "weekend"], "active": true, "sample": true}
+  ]
+}

@@ -33,8 +33,9 @@ def check_gates(quote, approval, flags, today=None):
 
 
 class BookingWorkflow:
-    def __init__(self, supplier, payments, store=None, vault=None):
+    def __init__(self, supplier, payments, store=None, vault=None, enabled=True):
         self.supplier, self.payments = supplier, payments
+        self.enabled = enabled            # False in referral mode: no holds, no payments, ever
         self.store = store if store is not None else MemoryBookingStore()
         self.vault = vault if vault is not None else MemoryVault()
 
@@ -49,6 +50,8 @@ class BookingWorkflow:
 
     # ---- step 1: gates + holds ----
     def start(self, quote, approval, flags, idempotency_key, travel_start=None, today=None):
+        if not self.enabled:
+            raise GateError(['booking_disabled_in_referral_mode'])
         with self.store.lock(idempotency_key):
             existing = self.store.by_key(idempotency_key)
             if existing:

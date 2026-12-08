@@ -30,7 +30,11 @@ vault and resumes the graph with `{'vault_ref': ref}`. A resume payload is persi
 (a test proves it lands in `checkpoint_writes` in plaintext if encryption is off). Inline payloads still work
 for development, are flagged in the booking events, and are covered by checkpoint encryption.
 
-## Wiring it into a server (sketch, not tested)
+## Wiring it into a server
+
+The tested service is `lawi/service/` (see `docs/SERVICE.md`). The sketch below predates it and is kept for reference only.
+
+### Original sketch (not tested)
 
     from contextlib import asynccontextmanager
     from fastapi import FastAPI

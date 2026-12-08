@@ -3,6 +3,7 @@ deterministic booking subgraph. The supervisor's routing is rule-based (the Part
 with hard gates the model could never override. Agent 'brains' here are deterministic
 policies; swap any node for an LLM agent (create_react_agent) with the Part 5 prompt and
 the same tools, and keep the gates and the validator exactly as they are."""
+import os
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from langchain_core.messages import AIMessage, HumanMessage
@@ -19,13 +20,19 @@ from .security import redact_pii
 from .intake import IntakeFlow, is_yes, is_no
 from .research import run_research
 from .planner import plan
-from .pricing import build_quote, public_view
+from .pricing import build_quote, public_view, indicative_range
+from .referral import (SHARED, estimate_message, check_referral_gates, lead_id_for, build_lead)
+from .operators import default_registry
+from .notify import RecordingLeadSender
 from .booking import BookingWorkflow, GateError, booking_message
 from .concierge import (FlightStatusMock, scan_disruptions, propose_rebooking_options,
                         handle_traveler_message, pretrip_pack, shorten)
 from .mock.supplier import SupplierMock
 from .mock.payments import PaymentSandbox
 from .kb import KnowledgeBase
+from .flight import FlightLogisticsAgent, detect_flight_intent, parse_flight_query, detect_passport
+from .personas import detect_persona
+from .db_helpers import MemoryDb
 from .tools.crm import CRM, detect_currency
 
 
@@ -41,10 +48,25 @@ class Deps:
     today: date = date(2026, 12, 2)
     now: datetime = datetime(2026, 12, 2, 9, 0)
     workflow: BookingWorkflow = None
+    mode: str = 'referral'      # 'referral' (default, matches the website) or 'full' (holds and payments)
+    operators: object = None
+    lead_sender: object = None
+    db: object = None           # knowledge base, leads register and handoffs log (MemoryDb or PgDb)
+    flight: object = None       # FlightLogisticsAgent
 
     def __post_init__(self):
+        if self.mode not in ('referral', 'full'):
+            raise ValueError("mode must be 'referral' or 'full'")
         if self.workflow is None:
-            self.workflow = BookingWorkflow(self.supplier, self.payments)
+            self.workflow = BookingWorkflow(self.supplier, self.payments, enabled=(self.mode == 'full'))
+        if self.operators is None:
+            self.operators = default_registry()
+        if self.lead_sender is None:
+            self.lead_sender = RecordingLeadSender()
+        if self.db is None:
+            self.db = MemoryDb()
+        if self.flight is None:
+            self.flight = FlightLogisticsAgent(airlines=lambda: self.db.kb_list('airlines', limit=50), marker=os.getenv('TRAVELPAYOUTS_MARKER', ''))
 
 
 def last_human(state):
@@ -67,10 +89,10 @@ def route(state, deps):
     flags = set(state.get('flags', []))
     if flags & BLOCKING:
         return 'human', f'blocking flags: {sorted(flags & BLOCKING)}'
-    booking = state.get('booking') or {}
-    if booking.get('status') == 'confirmed':
+    booking, referral = state.get('booking') or {}, state.get('referral') or {}
+    if booking.get('status') == 'confirmed' or referral.get('status') == 'referred':
         if state.get('awaiting_user'): return 'end', 'waiting for traveler'
-        return 'concierge', 'trip booked'
+        return 'concierge', 'trip booked' if booking.get('status') == 'confirmed' else 'traveler referred to an operator'
     if state.get('awaiting_user'):
         return 'end', 'waiting for traveler'
     brief, intake = state.get('trip_brief', {}), state.get('intake') or {}
@@ -96,7 +118,7 @@ def route(state, deps):
         return 'human', 'designer review required'
     if not ap.get('traveler_confirmed'):
         return 'intake', 'traveler confirmation required'
-    return 'booking', 'all gates passed'
+    return ('referral' if deps.mode == 'referral' else 'booking'), 'all gates passed'
 
 
 def make_supervisor(deps):
@@ -116,6 +138,38 @@ def make_supervisor(deps):
     return supervisor
 
 
+# ---------------------------------------------------------------- app-v8: persona router and flight sub-agent
+def should_route_to_flight_agent(state):
+    """Conditional edge after the router: flight intent hands control to FlightLogisticsAgent."""
+    return 'flight_agent' if state.get('flight_intent_detected') else 'supervisor'
+
+
+def make_concierge_router(deps):
+    """concierge_router_node: pick the regional persona from keywords and detect flight intent. Pure rules, no model."""
+    def concierge_router(state: LawiState):
+        lh = last_human(state); text = lh.content if lh else ''
+        intake_s = state.get('intake') or {}
+        in_intake = bool(intake_s.get('asked')) and intake_s.get('cursor') != 'done'
+        intent = detect_flight_intent(text, strict=in_intake)
+        upd = {'active_persona': detect_persona(text, state.get('active_persona'), state.get('market')),
+               'flight_intent_detected': intent, 'flight_query': parse_flight_query(text) if intent else None}
+        passport = detect_passport(text)
+        if passport: upd['traveler_passport'] = passport
+        return upd
+    return concierge_router
+
+
+def make_flight_agent(deps):
+    def flight_agent(state: LawiState):
+        lh = last_human(state); text = lh.content if lh else ''
+        r = deps.flight.respond(text, state.get('traveler_passport'), deps.today)
+        upd = {'messages': [AIMessage(content=r.text)], 'flight_response': r.text, 'affiliate_url': r.affiliate_url,
+               'flight_intent_detected': False, 'awaiting_user': True}
+        if r.flags: upd['flags'] = merge_flags(state, r.flags)
+        return Command(goto=END, update=upd)
+    return flight_agent
+
+
 # ---------------------------------------------------------------- agent nodes
 def make_intake(deps):
     def intake(state: LawiState):
@@ -127,7 +181,13 @@ def make_intake(deps):
                 'currency': state.get('currency') or detect_currency(phone)}
         # traveler confirmation of the designer-approved quote
         if intake_s.get('cursor') == 'done' and ap.get('designer_approved') and not ap.get('traveler_confirmed'):
-            q = public_view(state['quote'])
+            referral_mode = deps.mode == 'referral'
+            q = public_view(state['quote'], referral=referral_mode)
+            if not ap.get('confirmation_requested') and referral_mode:
+                ap['confirmation_requested'] = True
+                return {**base, 'messages': [AIMessage(content=estimate_message(state['quote'], state['itinerary']['title']),
+                                                       additional_kwargs={'buttons': ['Yes, connect me', 'Change something']})],
+                        'approval': ap, 'awaiting_user': True}
             if not ap.get('confirmation_requested'):
                 msg = (f"Your trip is ready to confirm. Total {q['total']:,.2f} {q['currency']} "
                        f"({q['per_person']:,.2f} per person), valid until {q['expires_at']}. "
@@ -136,6 +196,9 @@ def make_intake(deps):
                 return {**base, 'messages': [AIMessage(content=msg)], 'approval': ap, 'awaiting_user': True}
             if is_yes(text):
                 ap.update(traveler_confirmed=True, traveler_confirmed_at=deps.now.isoformat())
+                if referral_mode:      # YES is explicit consent to share the listed details with an operator
+                    ap.update(consent_to_share=True, consent_at=deps.now.isoformat(), consent_fields=[f for f, _ in SHARED])
+                    return {**base, 'messages': [AIMessage(content='Thank you! Connecting you with a partner operator now.')], 'approval': ap, 'awaiting_user': False}
                 return {**base, 'messages': [AIMessage(content='Thank you! Starting your booking now.')], 'approval': ap, 'awaiting_user': False}
             if is_no(text):
                 return {**base, 'messages': [AIMessage(content="No problem. I'm asking a designer to talk it through with you.")],
@@ -144,7 +207,7 @@ def make_intake(deps):
         # normal intake
         if not intake_s.get('asked'):
             t = deps.flow.start(market)
-            return {**base, 'messages': [AIMessage(content=t['message'])], 'intake': {'cursor': 'consent', 'asked': True},
+            return {**base, 'messages': [AIMessage(content=t['message'], additional_kwargs={'buttons': t['buttons']})], 'intake': {'cursor': 'consent', 'asked': True},
                     'trip_brief': brief, 'awaiting_user': True}
         pii = (lh.additional_kwargs.get('pii') if lh else None) or []
         if pii:   # redacted at ingestion; never reaches the model or the CRM
@@ -152,7 +215,7 @@ def make_intake(deps):
                     'flags': merge_flags(state, ['pii_in_chat']), 'awaiting_user': True}
         t = deps.flow.process(intake_s['cursor'], True, text, brief, market, phone)
         new_brief = t['brief_updates'] or brief
-        out = {**base, 'messages': [AIMessage(content=t['message'])], 'trip_brief': new_brief,
+        out = {**base, 'messages': [AIMessage(content=t['message'], additional_kwargs={'buttons': t['buttons']})], 'trip_brief': new_brief,
                'intake': {'cursor': t['cursor'], 'asked': True},
                'flags': merge_flags(state, t['flags'])}
         if new_brief.get('currency'): out['currency'] = new_brief['currency']
@@ -191,6 +254,8 @@ def make_pricing(deps):
         q = build_quote(state['itinerary'], b, state.get('market', 'A'), b['currency'],
                         deps.today.isoformat(), deps.supplier, state.get('research'), deps.today)
         q['brief_sig'] = brief_sig(b)
+        if deps.mode == 'referral':
+            q['estimate'] = indicative_range(q)
         upd = {'quote': q, 'flags': merge_flags(state, q['internal']['flags'])}
         if q['status'] == 'needs_review' and 'over_budget' in q['internal']['reasons'] and state.get('replans', 0) < 1:
             upd['planner_hint'] = 'value'
@@ -211,7 +276,9 @@ def make_human(deps):
         q = state['quote']
         ans = interrupt({'type': 'designer_review', 'itinerary': state['itinerary'],
                          'variants': [v['id'] for v in state.get('itinerary_variants', [])],
-                         'quote_public': public_view(q), 'quote_internal': q['internal'],
+                         'mode': deps.mode, 'estimate': q.get('estimate'),
+                         'operator_preview': (lambda o: o.name if o else None)(deps.operators.choose(state['trip_brief'], ['KE'], deps.today, seed=lead_id_for(state.get('phone', ''), q['id']))),
+                         'quote_public': public_view(q, referral=(deps.mode == 'referral')), 'quote_internal': q['internal'],
                          'review_flags': flags, 'entry_requirements': (state.get('research') or {}).get('entry_requirements')})
         if ans.get('designer_approved'):
             return Command(goto='supervisor', update={'approval': {
@@ -224,26 +291,53 @@ def make_human(deps):
 
 def make_concierge(deps):
     def concierge(state: LawiState):
-        booking = dict(state.get('booking') or {}); trip = state.get('trip') or {}
+        key = 'referral' if deps.mode == 'referral' else 'booking'
+        holder = dict(state.get(key) or {}); trip = state.get('trip') or {}
         msgs, flags = [], list(state.get('flags', []))
-        if not booking.get('pretrip_sent'):
-            msgs.append(AIMessage(content=pretrip_pack(state.get('trip_brief'), booking)['message']))
-            booking['pretrip_sent'] = True
+        if not holder.get('pretrip_sent'):
+            msgs.append(AIMessage(content=pretrip_pack(state.get('trip_brief'), holder, deps.mode, holder.get('operator_name'))['message']))
+            holder['pretrip_sent'] = True
         else:
             lh = last_human(state)
             if lh:
                 r = handle_traveler_message(lh.content, trip)
                 msgs.append(AIMessage(content=r['message'])); flags = merge_flags({'flags': flags}, r['flags'])
-        notified = set(booking.get('notified_events', []))
+        notified = set(holder.get('notified_events', []))
         for ev in scan_disruptions(trip, deps.flight_status):
             if ev['key'] in notified: continue
             opts = propose_rebooking_options(ev, trip.get('alternatives', []))
             names = ', '.join(o['flight'] for o in opts) or 'none yet'
             msgs.append(AIMessage(content=shorten(f"Update: flight {ev['flight']} is {ev['detail']}. Possible options: {names}. A person will confirm any change with you.")))
             flags = merge_flags({'flags': flags}, ['disruption']); notified.add(ev['key'])
-        booking['notified_events'] = sorted(notified)
-        return Command(goto='supervisor', update={'messages': msgs, 'booking': booking, 'flags': flags, 'awaiting_user': True})
+        holder['notified_events'] = sorted(notified)
+        return Command(goto='supervisor', update={'messages': msgs, key: holder, 'flags': flags, 'awaiting_user': True})
     return concierge
+
+
+def make_referral(deps):
+    """Referral mode: connect the traveler with a licensed partner operator after the designer approved
+    the plan and the traveler agreed to share their details. No holds, no payments."""
+    def referral(state: LawiState):
+        q, ap = state.get('quote'), state.get('approval')
+        reasons = check_referral_gates(q, ap, state.get('flags', []), deps.today)
+        if reasons:
+            return Command(goto='supervisor', update={'flags': merge_flags(state, ['gate_failed']),
+                                                      'referral': {'status': 'blocked', 'reasons': reasons}})
+        if (state.get('referral') or {}).get('status') == 'referred':
+            return Command(goto='supervisor', update={})
+        lid = lead_id_for(state.get('phone', ''), q['id'])
+        op = deps.operators.choose(state['trip_brief'], ['KE'], deps.today, seed=lid)
+        if not op:
+            return Command(goto='supervisor', update={'flags': merge_flags(state, ['no_operator'])})
+        if not deps.lead_sender.send(op, build_lead(state, op, lid)):
+            return Command(goto='supervisor', update={'flags': merge_flags(state, ['lead_delivery_failed']),
+                                                      'referral': {'status': 'delivery_failed', 'lead_id': lid, 'operator_id': op.id}})
+        msg = (f"Done! I've shared your trip details with {op.name}, a licensed partner operator. They'll contact you on WhatsApp "
+               "to confirm prices and availability. You can keep messaging me here with travel questions.")
+        return Command(goto='supervisor', update={'awaiting_user': False, 'messages': [AIMessage(content=msg)], 'referral': {
+            'status': 'referred', 'lead_id': lid, 'operator_id': op.id, 'operator_name': op.name,
+            'referred_at': deps.now.isoformat(), 'shared': [f for f, _ in SHARED]}})
+    return referral
 
 
 # ---------------------------------------------------------------- booking subgraph (deterministic)
@@ -251,6 +345,9 @@ def make_booking_subgraph(deps):
     wf = deps.workflow
 
     def b_start(state: LawiState):
+        if deps.mode == 'referral':     # defence in depth: the supervisor never routes here in referral mode
+            return Command(goto=END, update={'flags': merge_flags(state, ['gate_failed']),
+                                             'booking': {'status': 'blocked', 'reasons': ['booking_disabled_in_referral_mode']}})
         q, ap, b = state['quote'], state.get('approval'), state['trip_brief']
         key = f"{state.get('phone', 'anon')}:{q['id']}:booking"
         try:
@@ -295,13 +392,17 @@ def build_graph(deps=None, checkpointer=None):
     b = StateGraph(LawiState)
     b.add_node('supervisor', make_supervisor(deps))
     for name, maker in (('research', make_research), ('planner', make_planner),
-                        ('pricing', make_pricing), ('human', make_human), ('concierge', make_concierge)):
+                        ('pricing', make_pricing), ('human', make_human), ('concierge', make_concierge),
+                        ('referral', make_referral)):
         b.add_node(name, maker(deps))
     def intake_wrapped(state: LawiState):
         return Command(goto='supervisor', update=make_intake(deps)(state))
     b.add_node('intake', intake_wrapped)
     b.add_node('booking', make_booking_subgraph(deps))
-    b.add_edge(START, 'supervisor')
+    b.add_node('concierge_router', make_concierge_router(deps))
+    b.add_node('flight_agent', make_flight_agent(deps))
+    b.add_edge(START, 'concierge_router')
+    b.add_conditional_edges('concierge_router', should_route_to_flight_agent, {'flight_agent': 'flight_agent', 'supervisor': 'supervisor'})
     b.add_edge('booking', 'supervisor')
     # production: PostgresSaver.from_conn_string(DB_URL) so chats can pause for days
     return b.compile(checkpointer=checkpointer or MemorySaver())
@@ -310,9 +411,9 @@ def build_graph(deps=None, checkpointer=None):
 # ---------------------------------------------------------------- convenience wrapper
 class LawiApp:
     """Thin driver: ingest -> redact -> invoke -> inspect/resume interrupts."""
-    def __init__(self, deps=None, thread_id='thread-1', checkpointer=None):
+    def __init__(self, deps=None, thread_id='thread-1', checkpointer=None, graph=None):
         self.deps = deps or Deps()
-        self.graph = build_graph(self.deps, checkpointer)
+        self.graph = graph or build_graph(self.deps, checkpointer)
         self.config = {'configurable': {'thread_id': thread_id}, 'recursion_limit': 60}
 
     def say(self, text, **initial):
