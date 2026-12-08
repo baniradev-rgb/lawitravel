@@ -7,7 +7,9 @@ window.LAWI_DATA = {
       "accent": "#E8832A",
       "fill": "#E8832A",
       "onFill": "#1A1208",
-      "avatar": "assets/avatars/kito.svg",
+      "avatar": "assets/avatars/kito.jpg",
+      "photo": "assets/photos/persona-kito.jpg",
+      "photoAlt": "Portrait of Kito, the East Africa safari concierge (AI-generated image)",
       "regions": [
         "Kenya: Maasai Mara, Amboseli",
         "Tanzania: Serengeti, Ngorongoro",
@@ -25,7 +27,9 @@ window.LAWI_DATA = {
       "accent": "#00A896",
       "fill": "#00A896",
       "onFill": "#0B1F1C",
-      "avatar": "assets/avatars/amani.svg",
+      "avatar": "assets/avatars/amani.jpg",
+      "photo": "assets/photos/persona-amani.jpg",
+      "photoAlt": "Portrait of Amani, the island and beach concierge (AI-generated image)",
       "regions": [
         "Zanzibar",
         "Diani Beach",
@@ -43,7 +47,9 @@ window.LAWI_DATA = {
       "accent": "#E05A47",
       "fill": "#E05A47",
       "onFill": "#1A0B08",
-      "avatar": "assets/avatars/nia.svg",
+      "avatar": "assets/avatars/nia.jpg",
+      "photo": "assets/photos/persona-nia.jpg",
+      "photoAlt": "Portrait of Nia, the West Africa and diaspora concierge (AI-generated image)",
       "regions": [
         "Ghana: Accra, Cape Coast",
         "Nigeria: Lagos",
@@ -60,7 +66,9 @@ window.LAWI_DATA = {
       "accent": "#8C7A6B",
       "fill": "#6B5B4E",
       "onFill": "#FBF3E4",
-      "avatar": "assets/avatars/lelato.svg",
+      "avatar": "assets/avatars/lelato.jpg",
+      "photo": "assets/photos/persona-lelato.jpg",
+      "photoAlt": "Portrait of Lelato, the luxury eco-lodge concierge (AI-generated image)",
       "regions": [
         "Botswana: Okavango Delta",
         "Namibia: Sossusvlei"
@@ -76,7 +84,9 @@ window.LAWI_DATA = {
       "accent": "#722F37",
       "fill": "#722F37",
       "onFill": "#FBF3E4",
-      "avatar": "assets/avatars/thandi.svg",
+      "avatar": "assets/avatars/thandi.jpg",
+      "photo": "assets/photos/persona-thandi.jpg",
+      "photoAlt": "Portrait of Thandi, the Cape Town and Kruger concierge (AI-generated image)",
       "regions": [
         "Cape Town",
         "Franschhoek Winelands",

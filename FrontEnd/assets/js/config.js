@@ -3,7 +3,7 @@ window.LAWI_CONFIG = {
   "brandWordmark": "LAWI TRAVEL VACATIONS & SAFARIS",
   "aiDisclosure": "AI Travel Concierge for Lawi Travel Vacations and Safaris",
   "siteUrl": "https://www.lawitravel.com",
-  "whatsappNumber": "15558427067",
+  "whatsappNumber": "15556356363",
   "apiBase": "https://api.lawitravel.com",
   "chatEndpoint": "/api/web-chat",
   "leadEndpoint": "/api/leads",

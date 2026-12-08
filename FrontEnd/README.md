@@ -16,7 +16,7 @@ JavaScript, ready for Netlify. It sets no cookies, loads nothing from third part
 | `assets/css/styles.css` | Design tokens from the spec (colours, glass cards, radii, type) |
 | `assets/js/app.js` | Persona switching, WhatsApp links, lead form, web chat widget |
 | `assets/img/` | Logo (transparent), favicons, social image. Cut from your logo, clear of the AI badge and watermark |
-| `assets/avatars/` | **Placeholder** avatars (letters). Replace with approved portraits |
+| `assets/avatars/`, `assets/photos/persona-*.jpg` | Concierge portraits (AI-generated images, labelled "AI concierge" on the card). Replace if you choose other images |
 | `assets/photos/` | **Empty**: add real, licensed photos (see the README.txt there) |
 | `netlify.toml` | Security headers and a strict Content-Security-Policy |
 | `tools/` | `check_release.py`, `smoke_test.py`, `build_single_file.py` |

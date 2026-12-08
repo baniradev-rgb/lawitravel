@@ -54,7 +54,7 @@
     var wrap = $('#persona-tabs'); wrap.textContent = '';
     personas.forEach(function (p) {
       var tab = h('button', { class: 'persona-tab', role: 'tab', id: 'tab-' + p.id, type: 'button', 'aria-controls': 'persona-panel', 'aria-selected': 'false', tabindex: '-1', 'data-id': p.id },
-        avatarEl(p, ''), h('strong', { text: p.name }), h('small', { text: p.tag }));
+        p.name);
       accentVars(tab, p);
       tab.addEventListener('click', function () { setPersona(p.id); });
       tab.addEventListener('keydown', function (e) {
@@ -73,14 +73,16 @@
   function renderPersonaPanel() {
     var p = personaOf(state.persona), panel = $('#persona-panel'); panel.textContent = '';
     panel.setAttribute('aria-labelledby', 'tab-' + p.id);
-    var pill = h('span', { class: 'pill', text: p.tag }); accentVars(pill, p);
+    panel.className = 'persona-card'; accentVars(panel, p);
     var chat = h('button', { class: 'btn btn-ghost', type: 'button', text: 'Try the web chat with ' + p.name, onclick: function () { openChat(); } });
     var wa = h('a', { class: 'btn btn-primary', 'data-wa': 'panel', href: waUrl(openText(p)), text: 'Chat with ' + p.name + ' on WhatsApp' });
     if (wa.getAttribute('href') !== NOT_SET) { wa.setAttribute('target', '_blank'); wa.setAttribute('rel', 'noopener'); }
-    panel.append(avatarEl(p, 'large'), h('div', null,
-      pill, h('h3', { text: p.name }), h('p', { text: p.blurb }),
-      h('ul', { class: 'chips', 'aria-label': 'Regions covered' }, p.regions.map(function (r) { return h('li', { text: r }); })),
-      h('div', { class: 'panel-actions' }, wa, chat)));
+    panel.append(
+      h('div', { class: 'persona-photo' }, h('img', { src: p.photo || p.avatar, alt: p.photoAlt || '', width: '900', height: '1000', loading: 'lazy' }), h('span', { class: 'ai-label', text: 'AI concierge' })),
+      h('div', { class: 'persona-body' },
+        h('h3', { text: p.name }), h('p', { class: 'persona-tag', text: p.tag }), h('p', { text: p.blurb }),
+        h('ul', { class: 'chips', 'aria-label': 'Regions covered' }, p.regions.map(function (r) { return h('li', { text: r }); })),
+        h('div', { class: 'panel-actions' }, wa, chat)));
   }
 
   /* ---------- Trips ---------- */
