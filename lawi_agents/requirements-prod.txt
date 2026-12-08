@@ -11,3 +11,4 @@ psycopg-pool>=3.2
 pycryptodome>=3.20
 reportlab>=4.0
 Pillow>=10.0
+openpyxl>=3.1
