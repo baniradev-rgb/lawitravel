@@ -1,0 +1,22 @@
+# Netlify settings for the Lawi designer desk (static site, no build step).
+[build]
+  publish = "."
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "no-referrer"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Strict-Transport-Security = "max-age=63072000; includeSubDomains"
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+    # The page uses inline handlers, so script-src needs 'unsafe-inline'. connect-src is limited to your API:
+    # replace https://api.lawitravel.com if your API address differs.
+    Content-Security-Policy = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src blob:; connect-src https://api.lawitravel.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+
+[[headers]]
+  for = "/config.js"
+  [headers.values]
+    Cache-Control = "no-cache"

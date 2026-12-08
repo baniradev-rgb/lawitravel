@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="artifact-type" content="dashboard">
-  <meta name="design-style" content="canopy">
+    <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
   <title>Lawi Vacations &amp; Safaris — Human Designer Review &amp; Quotation Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1431,6 +1431,41 @@
       }
     }
 
+
+    [hidden] { display: none !important; }
+    /* ---- Quote delivery additions (same tokens and surfaces as the rest of the desk) ---- */
+    .btn-compact { min-height: 36px; padding: 5px 10px; font-size: 0.78rem; }
+    .quote-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-sm); }
+    .quote-actions-row .btn-secondary { justify-content: center; }
+    .quote-options { display: grid; gap: var(--space-sm); }
+    .quote-options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-sm); }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; color: var(--on-surface); }
+    .check-row input { width: 18px; height: 18px; accent-color: var(--primary); }
+    .quote-status-line { font-family: var(--font-label); font-size: 0.72rem; color: var(--on-surface-variant); margin: 0; }
+    .saved-quote-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px var(--space-sm); align-items: center; padding: 10px 0; border-bottom: 1px solid var(--outline-variant); }
+    .saved-quote-row:last-child { border-bottom: 0; }
+    .saved-quote-main { display: grid; gap: 2px; min-width: 0; }
+    .saved-quote-actions { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; }
+    .line-remove { border: 0; background: transparent; color: var(--on-surface-variant); cursor: pointer; font-size: 0.78rem; text-decoration: underline; padding: 0; justify-self: start; }
+    .modal-overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: var(--space-md); background: rgba(21, 56, 41, 0.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+    .modal-overlay[hidden] { display: none; }
+    .modal-card { width: min(980px, 100%); max-height: calc(100vh - 2rem); overflow: auto; background: var(--glass-bg-strong); border: var(--glass-border-gold); border-radius: var(--rounded-lg); box-shadow: var(--shadow-toast); padding: var(--space-lg); display: grid; gap: var(--space-md); }
+    .modal-card.is-narrow { width: min(460px, 100%); }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-md); }
+    .modal-close { border: var(--glass-border); background: var(--surface-container-low); border-radius: var(--rounded-full); width: 40px; height: 40px; cursor: pointer; color: var(--on-surface); font-size: 1.1rem; }
+    .modal-tabs { display: flex; gap: var(--space-sm); flex-wrap: wrap; }
+    .modal-tabs .queue-filter-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .modal-stage { background: var(--surface-container); border-radius: var(--rounded); padding: var(--space-sm); min-height: 320px; display: grid; place-items: center; }
+    .preview-frame { width: 100%; height: min(62vh, 640px); border: 0; border-radius: var(--rounded-sm); background: #fff; }
+    .preview-img { max-width: 100%; max-height: min(62vh, 640px); border-radius: var(--rounded-sm); box-shadow: var(--shadow-ink-sm); }
+    .modal-hint { font-size: 0.85rem; color: var(--on-surface-variant); margin: 0; }
+    .modal-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; }
+    .modal-actions .btn-primary-sm { min-width: 190px; }
+    .modal-actions .btn-primary-sm:disabled, .modal-actions .btn-secondary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .modal-warning { background: var(--warning-container); color: var(--on-warning-container); border-radius: var(--rounded-sm); padding: 10px 12px; font-size: 0.82rem; }
+    .signout-btn { border: 0; background: transparent; color: var(--on-surface-variant); text-decoration: underline; cursor: pointer; font-size: 0.78rem; }
+    @media (max-width: 640px) { .quote-actions-row, .quote-options-grid { grid-template-columns: 1fr; } .modal-card { padding: var(--space-md); } }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -1476,7 +1511,7 @@
             <div class="designer-avatar" aria-hidden="true">DK</div>
             <div class="designer-meta">
               <span class="designer-name">David K. - Safari Designer</span>
-              <span class="designer-role">TRA &amp; KATO Partner Desk</span>
+              <span class="designer-role">TRA &amp; KATO Partner Desk <button type="button" class="signout-btn" id="signout-btn" hidden onclick="signOut(); openSignIn('You are signed out.')">Sign out</button></span>
             </div>
           </div>
         </div>
@@ -1742,6 +1777,45 @@
             ></textarea>
           </div>
 
+          <div class="budget-fit-box is-over" id="consent-banner" role="status" hidden>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top:2px;" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span>No consent is recorded for this traveler. Sending a quote needs an extra confirmation, which is logged.</span>
+          </div>
+
+          <div class="custom-item-drawer quote-options" aria-label="Quote options">
+            <div class="quote-options-grid">
+              <div class="field-group">
+                <label class="field-label" for="opt-valid-until">Valid until</label>
+                <input type="date" class="text-input" id="opt-valid-until" onchange="updateQuoteOption('validUntil', this.value)">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="opt-deposit-fee">Deposit fee (USD)</label>
+                <input type="number" min="0" step="5" class="text-input" id="opt-deposit-fee" onchange="updateQuoteOption('depositBuffer', this.value)">
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="opt-exclusions">Not included (comma separated)</label>
+              <input type="text" class="text-input" id="opt-exclusions" maxlength="400" oninput="updateQuoteOption('exclusions', this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="opt-payment">Payment instructions (optional, shown on the PDF)</label>
+              <textarea class="textarea-input" id="opt-payment" rows="2" maxlength="600" placeholder="Leave empty if the partner operator will send payment details" oninput="updateQuoteOption('paymentInstructions', this.value)"></textarea>
+            </div>
+            <label class="check-row"><input type="checkbox" id="opt-show-commission" onchange="updateQuoteOption('showCommission', this.checked)"> Show the Lawi commission line to the traveler</label>
+          </div>
+
+          <p class="quote-status-line" id="quote-status-line" aria-live="polite">Not saved yet</p>
+          <div class="quote-actions-row">
+            <button type="button" class="btn-secondary" onclick="saveQuote()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Save Quote
+            </button>
+            <button type="button" class="btn-secondary" onclick="openPreview()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              Preview Branded Quote
+            </button>
+          </div>
+
           <div class="preview-tools-row">
             <button type="button" class="btn-secondary" onclick="regenerateWhatsAppPreview()">
               Sync from Quote
@@ -1765,8 +1839,72 @@
             Lawi Vacations &amp; Safaris connects travelers with licensed partner operators and does not operate safaris directly. Final quotes and availability are partner-confirmed.
           </p>
         </article>
+
+        <article class="glass-card" aria-label="Saved quotes">
+          <div class="panel-header">
+            <div>
+              <p class="panel-kicker">Quote History</p>
+              <h2 class="panel-title">Saved Quotes</h2>
+            </div>
+            <span class="tag-pill is-forest" id="saved-quotes-count">0 versions</span>
+          </div>
+          <div id="saved-quotes-list"></div>
+        </article>
       </aside>
     </main>
+  </div>
+
+
+  <!-- Branded quote preview and dispatch -->
+  <div class="modal-overlay" id="preview-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+      <div class="modal-head">
+        <div>
+          <p class="panel-kicker">Preview &amp; Dispatch</p>
+          <h2 class="panel-title" id="preview-title">Branded Quote</h2>
+          <p class="modal-hint" id="preview-summary"></p>
+        </div>
+        <button type="button" class="modal-close" aria-label="Close preview" onclick="closeModal('preview-modal')">&times;</button>
+      </div>
+      <div class="modal-tabs" role="group" aria-label="Preview format">
+        <button type="button" class="queue-filter-btn is-active" id="tab-pdf" onclick="showPreviewTab('pdf')">PDF Document</button>
+        <button type="button" class="queue-filter-btn" id="tab-image" onclick="showPreviewTab('image')">Image Quote Card (1:1)</button>
+        <span class="tag-pill is-orange" id="preview-consent">Traveler consent</span>
+      </div>
+      <div class="modal-stage" id="preview-stage" aria-live="polite"></div>
+      <a class="modal-hint" id="preview-open-link" href="#" target="_blank" rel="noopener" hidden>PDF not showing? Open it in a new tab</a>
+      <p class="modal-hint" id="preview-sent-note"></p>
+      <p class="modal-warning" id="preview-demo-note" hidden>Demo mode: this card is drawn in your browser and nothing can be sent. Set the API address in config.js to enable the PDF, WhatsApp sending and saved quotes.</p>
+      <label class="check-row modal-warning" id="preview-consent-confirm" hidden>
+        <input type="checkbox" id="preview-consent-check"> I confirm this traveler asked for this quote in chat. Send anyway (logged).
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary-sm modal-primary" id="preview-send-pdf" onclick="sendQuote('pdf', true)">Send PDF via WhatsApp</button>
+        <button type="button" class="btn-primary-sm" id="preview-send-image" onclick="sendQuote('image', true)">Send Image Quote Card via WhatsApp</button>
+        <button type="button" class="btn-secondary" onclick="downloadQuote(live.preview.tab === 'pdf' ? 'pdf' : 'image')">Download</button>
+        <button type="button" class="btn-secondary" id="preview-resolve" onclick="resolveHandoffNow(true)">Resolve Handoff &amp; Unpause AI</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Designer sign-in -->
+  <div class="modal-overlay" id="signin-modal" hidden>
+    <form class="modal-card is-narrow" role="dialog" aria-modal="true" aria-labelledby="signin-title" onsubmit="submitSignIn(event)">
+      <div>
+        <p class="panel-kicker">Authorised designers only</p>
+        <h2 class="panel-title" id="signin-title">Designer Sign-in</h2>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="signin-name">Your name (shown on quotes and in the audit log)</label>
+        <input type="text" class="text-input" id="signin-name" autocomplete="name" maxlength="60" required>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="signin-token">Designer token</label>
+        <input type="password" class="text-input" id="signin-token" autocomplete="off" required>
+      </div>
+      <p class="modal-hint" id="signin-message" role="alert"></p>
+      <button type="submit" class="btn-primary-sm modal-primary" id="signin-btn">Sign in</button>
+    </form>
   </div>
 
   <!-- Toast Confirmation Region -->
@@ -1783,7 +1921,7 @@
     </div>
   </div>
 
-  <api-shim></api-shim>
+  <script src="config.js"></script>
   <script>
     const DEFAULT_HANDOFFS = [
       {
@@ -2265,6 +2403,7 @@
     };
 
     let toastTimer = null;
+    DEFAULT_HANDOFFS.forEach(h => { h.validUntil = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10); });
 
     function cloneDefaults() {
       return JSON.parse(JSON.stringify(DEFAULT_HANDOFFS));
@@ -2326,10 +2465,13 @@
         });
       });
       const firstName = handoff.travelerName.split(` `)[0];
-      return `Hi ${firstName}! This is David K., Safari Designer at Lawi Vacations & Safaris (lawitravel.com). Thank you for chatting with ${handoff.personaLabel.split(` `)[0]}!\n\nHere is your verified official quote for ${handoff.corridor} (${handoff.travelDates}, ${handoff.pax} Pax):\n\nIncluded:\n${inclusions.join(`\n`)}\n\nTotal Official Quote: ${formatUSD(fin.total)} (${formatUSD(fin.perPerson)} per person sharing)\nSuggested 30% Deposit to Hold: ${formatUSD(fin.deposit)}\n\nView full breakdown & partner terms:\n${handoff.quoteSlug}\n\nNote: Lawi connects you with TRA/licensed partner operators. Please confirm entry rules on official government portals (e.g., etakenya.go.ke). Reply YES to confirm your deposit payment link!`;
+      const designer = (typeof session !== `undefined` && session.designer) ? session.designer : `David K.`;
+      const linkLine = handoff.quoteSlug && !handoff.live ? `View full breakdown & partner terms:\n${handoff.quoteSlug}\n\n` : `Your branded quote is attached with the full breakdown and partner terms.\n\n`;
+      return `Hi ${firstName}! This is ${designer}, Safari Designer at Lawi Vacations & Safaris (lawitravel.com). Thank you for chatting with ${handoff.personaLabel.split(` `)[0]}!\n\nHere is your official quote for ${handoff.corridor} (${handoff.travelDates}, ${handoff.pax} Pax):\n\nIncluded:\n${inclusions.join(`\n`)}\n\nTotal Official Quote: ${formatUSD(fin.total)} (${formatUSD(fin.perPerson)} per person sharing)\nSuggested ${30}% Deposit to Hold: ${formatUSD(fin.deposit)}\n\n${linkLine}Note: Lawi connects you with TRA/licensed partner operators, who confirm final prices and availability. Please confirm entry rules on official government portals (e.g., etakenya.go.ke). Reply here with any questions!`;
     }
 
     async function persistState() {
+      if (typeof LIVE !== `undefined` && LIVE) return;   // live mode keeps no traveler data in the browser
       try {
         if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
           await window.notebookAppApi.setAppState(appState);
@@ -2407,7 +2549,7 @@
             <div class="queue-trip-name">${escapeHtml(h.corridor)}</div>
             <div class="queue-meta-row">
               <span>${escapeHtml(h.personaLabel)}</span>
-              <span>${h.pax} Pax • ${formatUSD(h.targetBudget)}</span>
+              <span>${h.pax} Pax • ${h.targetBudget ? formatUSD(h.targetBudget) : `Budget TBC`}</span>
             </div>
           </button>
         `;
@@ -2415,22 +2557,26 @@
     }
 
     function renderBriefAndTranscript(handoff) {
-      if (!handoff) return;
+      if (!handoff) {
+        const n = document.getElementById(`brief-traveler-name`); if (n) n.textContent = LIVE ? `No handoffs waiting` : ``;
+        return;
+      }
 
       const setText = (id, val) => {
         const el = document.getElementById(id);
         if (el) el.textContent = val;
       };
 
-      setText(`brief-handoff-id`, `Handoff #${handoff.id} • Verified Consent`);
+      setText(`brief-handoff-id`, `Handoff #${handoff.label || handoff.id} • ${handoff.consent === false ? `No consent recorded` : `Verified Consent`}`);
       setText(`brief-traveler-name`, handoff.travelerName);
       setText(`brief-phone`, handoff.phone);
       setText(`brief-attribution`, handoff.attribution);
       setText(`brief-persona-badge`, handoff.personaLabel);
       setText(`brief-consent-badge`, handoff.consentText);
+      const cb = document.getElementById(`brief-consent-badge`); if (cb) cb.className = handoff.consent === false ? `tag-pill is-orange` : `tag-pill is-positive`;
       setText(`brief-pax`, `${handoff.pax} Pax`);
       setText(`brief-dates`, handoff.travelDates);
-      setText(`brief-budget`, formatUSD(handoff.targetBudget));
+      setText(`brief-budget`, handoff.targetBudget ? formatUSD(handoff.targetBudget) : `To confirm`);
       setText(`brief-corridor`, handoff.corridor);
 
       const statusBadge = document.getElementById(`brief-status-badge`);
@@ -2502,6 +2648,7 @@
     }
 
     function renderPartnerAccordions(handoff) {
+      if (!handoff) { const l = document.getElementById(`partner-accordions-list`); if (l) l.innerHTML = ``; return; }
       const listEl = document.getElementById(`partner-accordions-list`);
       const selectEl = document.getElementById(`custom-partner-select`);
       if (!listEl || !handoff) return;
@@ -2525,6 +2672,7 @@
             <div class="line-info">
               <span class="line-title">${escapeHtml(item.title)}</span>
               <span class="line-notes">${escapeHtml(item.notes)}</span>
+              ${item.custom ? `<button type="button" class="line-remove" onclick="removeLineItem('${escapeHtml(partner.id)}', '${escapeHtml(item.id)}')">Remove</button>` : ``}
             </div>
             <div class="line-price-box">
               <span class="currency-prefix">USD</span>
@@ -2564,7 +2712,7 @@
                 <span>${escapeHtml(partner.license)}</span>
                 <span>${escapeHtml(partner.sla)}</span>
               </div>
-              ${itemsHtml}
+              ${itemsHtml || `<p class="modal-hint" style="padding:12px 0;">No inclusions yet. Use Add Custom Line Item to price this operator.</p>`}
             </div>
           </article>
         `;
@@ -2606,7 +2754,10 @@
       const fitText = document.getElementById(`budget-fit-text`);
       if (fitBox && fitText) {
         const diff = fin.total - handoff.targetBudget;
-        if (diff > 0) {
+        if (!handoff.targetBudget) {
+          fitBox.className = `budget-fit-box is-within`;
+          fitText.textContent = `No budget target recorded yet. Quote total is ${formatUSD(fin.total)}.`;
+        } else if (diff > 0) {
           fitBox.className = `budget-fit-box is-over`;
           fitText.textContent = `Quote (${formatUSD(fin.total)}) is ${formatUSD(diff)} above ${handoff.travelerName.split(` `)[0]}'s ${formatUSD(handoff.targetBudget)} target due to peak-season rates. Note optional adjustments in WhatsApp message.`;
         } else {
@@ -2628,10 +2779,12 @@
       if (sendBtn && sendLabel) {
         if (handoff.status === `resolved`) {
           sendBtn.classList.add(`is-resolved-state`);
-          sendLabel.textContent = `Quote Sent & Handoff Resolved (Click to Resend)`;
+          sendLabel.textContent = LIVE ? `Quote Sent & Handoff Resolved` : `Quote Sent & Handoff Resolved (Click to Resend)`;
+          if (LIVE) sendBtn.disabled = true;
         } else {
           sendBtn.classList.remove(`is-resolved-state`);
-          sendLabel.textContent = `Send Quote to Traveler via WhatsApp & Resolve`;
+          if (LIVE) sendBtn.disabled = false;
+          sendLabel.textContent = LIVE ? `Send PDF Quote to Traveler via WhatsApp & Resolve` : `Send Quote to Traveler via WhatsApp & Resolve`;
         }
       }
     }
@@ -2644,6 +2797,9 @@
       renderBriefAndTranscript(handoff);
       renderPartnerAccordions(handoff);
       renderCalculatorAndDispatch(handoff);
+      renderQuoteOptions(handoff);
+      renderSavedQuotes(handoff);
+      renderSession();
     }
 
     // Hoisted Event Handlers
@@ -2671,6 +2827,7 @@
       appState.selectedId = id;
       renderAll();
       persistState();
+      if (LIVE) loadDetail(getSelectedHandoff());
     }
 
     function toggleTranscript() {
@@ -2771,9 +2928,10 @@
       partner.items.push({
         id: `custom-${Date.now()}`,
         title: title,
-        notes: `Custom designer inclusion • Added Dec 05, 2026`,
+        notes: `Custom designer inclusion • Added ${new Date().toLocaleDateString(`en-US`, { month: `short`, day: `2-digit`, year: `numeric` })}`,
         price: price,
-        included: true
+        included: true,
+        custom: true
       });
       partner.expanded = true;
 
@@ -2800,6 +2958,14 @@
       btn.textContent = `Reset Default Quote`;
 
       const handoff = getSelectedHandoff();
+      if (LIVE) {
+        handoff.partners.forEach(p => { p.items = []; });
+        handoff.quoteMeta = null; handoff.commissionPct = 15; handoff.depositBuffer = 0;
+        delete appState.manualPreviewEdits[handoff.id];
+        renderAll();
+        showToast(`Quote Cleared`, `The builder is empty. Saved versions are kept in Saved Quotes.`);
+        return;
+      }
       const freshDefaults = cloneDefaults();
       const freshMatch = freshDefaults.find(d => d.id === handoff.id);
       if (freshMatch) {
@@ -2850,6 +3016,7 @@
     }
 
     function sendQuoteAndResolve() {
+      if (LIVE) { sendQuoteAndResolveLive(); return; }
       const handoff = getSelectedHandoff();
       if (!handoff) return;
       const fin = computeFinancials(handoff);
@@ -2899,7 +3066,27 @@
       }, 240);
     }
 
+    function prepareHandoffDefaults(h) {
+      if (h.validUntil === undefined) h.validUntil = todayISO(14);
+      if (h.showCommission === undefined) h.showCommission = true;
+      if (h.paymentInstructions === undefined) h.paymentInstructions = ``;
+      if (h.exclusions === undefined) h.exclusions = `International flights, Visas, Travel insurance, Personal expenses, Tips`;
+      if (h.consent === undefined) h.consent = true;
+      if (h.savedQuotes === undefined) h.savedQuotes = [];
+    }
+
     async function initDashboard() {
+      loadSession();
+      if (LIVE) {
+        appState.handoffs = []; appState.selectedId = ``;
+        renderAll();
+        if (session.token) {
+          try { await startLive(); } catch (err) { if (err.status !== 401) showToast(`Could not load the queue`, err.message); }
+        } else {
+          openSignIn(``);
+        }
+        return;
+      }
       try {
         if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
           const saved = await window.notebookAppApi.getAppState();
@@ -2910,12 +3097,481 @@
       } catch (err) {
         // Use clean initial state
       }
-
+      appState.handoffs.forEach(prepareHandoffDefaults);
       renderAll();
 
       if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
         window.notebookAppApi.notifyAppReady();
       }
+    }
+
+
+    // =====================================================================
+    // LIVE LAYER: sign-in, API client, saved quotes, PDF / image preview, send, resolve.
+    // With no apiBase in config.js the dashboard stays in DEMO mode (sample data, nothing is sent).
+    // =====================================================================
+    const CFG = Object.assign({ apiBase: '' }, window.LAWI_DASHBOARD || {});
+    CFG.apiBase = String(CFG.apiBase || '').replace(/\/+$/, '');
+    const LIVE = Boolean(CFG.apiBase);
+    const session = { token: '', designer: '' };
+    const live = { operators: [], blobUrls: [], preview: { tab: 'pdf', quoteId: null }, busy: false, lastFocus: null, poll: null, loaded: {} };
+
+    function loadSession() {
+      try {
+        session.token = sessionStorage.getItem('lawi_token') || '';
+        session.designer = sessionStorage.getItem('lawi_designer') || '';
+      } catch (e) { /* storage blocked: the designer signs in again */ }
+    }
+    function saveSession() {
+      try {
+        sessionStorage.setItem('lawi_token', session.token);
+        sessionStorage.setItem('lawi_designer', session.designer);
+      } catch (e) { /* ignore */ }
+    }
+    function signOut() {
+      session.token = '';
+      try { sessionStorage.removeItem('lawi_token'); } catch (e) { /* ignore */ }
+      if (live.poll) { clearInterval(live.poll); live.poll = null; }
+    }
+
+    class ApiError extends Error {
+      constructor(message, status) { super(message); this.status = status; }
+    }
+
+    async function api(path, opts) {
+      opts = opts || {};
+      const headers = { 'Authorization': 'Bearer ' + session.token };
+      if (opts.json !== undefined) headers['Content-Type'] = 'application/json';
+      let res;
+      try {
+        res = await fetch(CFG.apiBase + path, { method: opts.method || 'GET', headers: headers, body: opts.json !== undefined ? JSON.stringify(opts.json) : undefined });
+      } catch (e) {
+        setConnection(false);
+        throw new ApiError('Cannot reach the Lawi server. Check your connection.', 0);
+      }
+      setConnection(true);
+      if (res.status === 401) {
+        signOut();
+        openSignIn('Your sign-in expired or the token was not accepted.');
+        throw new ApiError('Unauthorized', 401);
+      }
+      if (!res.ok) {
+        let detail = '';
+        try {
+          const j = await res.json();
+          detail = typeof j.detail === 'string' ? j.detail : (Array.isArray(j.detail) ? 'Please check the highlighted quote fields: ' + j.detail.map(d => (d.loc || []).slice(-1)[0]).join(', ') : '');
+        } catch (e) { /* not json */ }
+        throw new ApiError(detail || ('Request failed (' + res.status + ')'), res.status);
+      }
+      return opts.blob ? res.blob() : res.json();
+    }
+
+    function setConnection(ok) {
+      const t = document.getElementById('desk-status-text');
+      const pill = document.getElementById('desk-status-pill');
+      if (!t || !LIVE) return;
+      t.textContent = ok ? 'Live • Handoff Desk' : 'Offline • retrying';
+      if (pill) pill.style.opacity = ok ? '1' : '0.7';
+    }
+
+    function todayISO(plusDays) {
+      const d = new Date(); d.setDate(d.getDate() + (plusDays || 0));
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function fmtShort(iso) {
+      try { return new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
+    }
+    function fileSafe(s) { return String(s || 'quote').replace(/[^A-Za-z0-9._-]+/g, '-'); }
+
+    // ---------------------------------------------------------------- modals (focus management, Esc to close)
+    function openModal(id) {
+      const m = document.getElementById(id); if (!m) return;
+      live.lastFocus = document.activeElement;
+      m.hidden = false; document.body.style.overflow = 'hidden';
+      const f = m.querySelector('input:not([type=hidden]), button.modal-primary, button');
+      if (f) setTimeout(() => f.focus(), 30);
+    }
+    function closeModal(id) {
+      const m = document.getElementById(id); if (!m) return;
+      m.hidden = true;
+      if (!document.querySelector('.modal-overlay:not([hidden])')) document.body.style.overflow = '';
+      if (id === 'preview-modal') releaseBlobs();
+      if (live.lastFocus && live.lastFocus.focus) live.lastFocus.focus();
+    }
+    document.addEventListener('keydown', ev => {
+      if (ev.key === 'Escape') {
+        const m = document.querySelector('#preview-modal:not([hidden])');
+        if (m) closeModal('preview-modal');
+      }
+      if (ev.key === 'Tab') {      // keep focus inside an open modal
+        const m = document.querySelector('.modal-overlay:not([hidden])');
+        if (!m) return;
+        const f = Array.from(m.querySelectorAll('button:not([disabled]), input:not([disabled]), textarea, select, a[href]')).filter(e => e.offsetParent !== null);
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+        else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+      }
+    });
+
+    // ---------------------------------------------------------------- sign-in
+    function openSignIn(message) {
+      const msg = document.getElementById('signin-message');
+      if (msg) msg.textContent = message || '';
+      const nameEl = document.getElementById('signin-name'); if (nameEl && session.designer) nameEl.value = session.designer;
+      openModal('signin-modal');
+    }
+    async function submitSignIn(ev) {
+      ev.preventDefault();
+      const tokenEl = document.getElementById('signin-token'), nameEl = document.getElementById('signin-name'), msg = document.getElementById('signin-message'), btn = document.getElementById('signin-btn');
+      const token = tokenEl.value.trim(), name = nameEl.value.trim();
+      if (!token || !name) { msg.textContent = 'Enter your name and designer token.'; return; }
+      session.token = token; session.designer = name.slice(0, 60);
+      btn.disabled = true; msg.textContent = 'Checking…';
+      try {
+        await api('/api/admin/handoffs');
+        saveSession(); tokenEl.value = '';
+        closeModal('signin-modal');
+        renderSession();
+        await startLive();
+      } catch (e) {
+        if (e.status !== 401) msg.textContent = e.message; else msg.textContent = 'That token was not accepted.';
+        session.token = '';
+      } finally { btn.disabled = false; }
+    }
+    function renderSession() {
+      const n = document.querySelector('.designer-name'); const av = document.querySelector('.designer-avatar');
+      if (LIVE && session.designer) {
+        if (n) n.textContent = session.designer + ' - Safari Designer';
+        if (av) av.textContent = session.designer.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      }
+      const d = document.querySelector('.header-date-tag');
+      if (d) d.textContent = (LIVE ? 'Desk Date: ' : 'Desk Date: ') + new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+      const t = document.getElementById('desk-status-text');
+      if (t && !LIVE) t.textContent = 'Demo data • nothing is sent';
+      const out = document.getElementById('signout-btn'); if (out) out.hidden = !LIVE || !session.token;
+    }
+
+    // ---------------------------------------------------------------- mapping server data to the dashboard model
+    function partnerFromOperator(o) {
+      return { id: 'op-' + o.id, name: o.name, license: 'Licence: ' + o.license_no + (o.sample ? ' (sample)' : ''), licenseNo: o.license_no, sla: 'Licensed partner operator', expanded: false, items: [] };
+    }
+    function newLiveHandoff(h) {
+      const t = h.traveler || {}, b = t.brief || {};
+      const pax = Math.max(1, Number(b.adults) || 2);
+      const dates = [b.start_date, b.end_date].filter(Boolean).join(' to ') || 'Dates to confirm';
+      const label = (/^\d+$/.test(String(h.id)) ? 'LAWI-' + h.id : String(h.id));
+      return {
+        id: h.thread_id, label: label, live: true, handoffRowId: h.id,
+        persona: t.persona || 'kito', personaLabel: personaDisplay(t.persona || 'kito'),
+        travelerName: t.name || ('Traveler ' + h.whatsapp_masked), phone: h.whatsapp_masked, pax: pax,
+        corridor: (b.interests && b.interests.length ? b.interests.join(', ') : (b.purpose || 'Trip details to confirm')),
+        travelDates: dates, targetBudget: (Number(b.budget_pp) || 0) * pax, status: h.status === 'Resolved' ? 'resolved' : 'pending',
+        consent: Boolean(h.consent), consentText: h.consent ? 'Consent: YES' : 'Consent: not recorded', attribution: 'WhatsApp', quoteSlug: '',
+        commissionPct: 15, depositBuffer: 0, showCommission: true, validUntil: todayISO(14), paymentInstructions: '',
+        exclusions: 'International flights, Visas, Travel insurance, Personal expenses, Tips',
+        summary: { lodges: b.style || 'To be confirmed with the traveler', experiences: (b.interests || []).join(', ') || 'To be confirmed with the traveler',
+                   logistics: b.residence ? 'Travels from ' + b.residence : 'To be confirmed with the traveler', trigger: (h.reason || 'handoff').replace(/_/g, ' ') + (h.summary ? ' • "' + h.summary + '"' : '') },
+        transcript: [], partners: live.operators.map(partnerFromOperator), savedQuotes: [], quoteMeta: null, detailLoaded: false, createdAt: h.timestamp
+      };
+    }
+    function personaDisplay(p) {
+      return ({ kito: 'Kito • East Africa', amani: 'Amani • Beach & Islands', nia: 'Nia • West Africa', lelato: 'Lelato • Luxury Wilderness', thandi: 'Thandi • Southern Africa' })[p] || p;
+    }
+
+    async function loadQueue() {
+      const res = await api('/api/admin/handoffs');
+      const prev = new Map(appState.handoffs.map(h => [h.id, h]));
+      appState.handoffs = res.items.map(it => {
+        const old = prev.get(it.thread_id);
+        if (old) {
+          old.status = it.status === 'Resolved' ? 'resolved' : 'pending'; old.consent = Boolean(it.consent);
+          old.consentText = old.consent ? 'Consent: YES' : 'Consent: not recorded'; return old;
+        }
+        return newLiveHandoff(it);
+      });
+      if (!appState.handoffs.some(h => h.id === appState.selectedId)) appState.selectedId = appState.handoffs.length ? appState.handoffs[0].id : '';
+      renderAll();
+      const sel = getSelectedHandoff();
+      if (sel && !sel.detailLoaded) await loadDetail(sel);
+    }
+
+    async function loadDetail(h) {
+      if (!h || !h.live || h.detailLoaded || live.loaded[h.id]) return;
+      live.loaded[h.id] = true;
+      try {
+        const d = await api('/api/admin/threads/' + encodeURIComponent(h.id));
+        h.transcript = (d.transcript || []).map(m => ({ sender: m.role === 'traveler' ? 'traveler' : 'ai', author: m.role === 'traveler' ? h.travelerName : personaDisplay(h.persona).split(' •')[0] + ' (AI Concierge)', time: '', text: m.text }));
+        if (d.traveler && d.traveler.name) h.travelerName = d.traveler.name;
+        h.consent = Boolean(d.consent); h.consentText = h.consent ? 'Consent: YES' : 'Consent: not recorded';
+        const qs = await api('/api/admin/quotes?thread_id=' + encodeURIComponent(h.id));
+        h.savedQuotes = qs.items;
+        if (qs.items.length) await hydrateFromQuote(h, qs.items[0].id);
+        h.detailLoaded = true;
+      } catch (e) {
+        live.loaded[h.id] = false;
+        if (e.status !== 401) showToast('Could not load this handoff', e.message);
+      }
+      renderAll();
+    }
+
+    async function hydrateFromQuote(h, qid) {
+      const full = await api('/api/admin/quotes/' + encodeURIComponent(qid));
+      const q = full.quote;
+      const byName = new Map(h.partners.map(p => [p.name, p]));
+      h.partners.forEach(p => { p.items = []; });
+      q.partners.forEach((qp, i) => {
+        let p = byName.get(qp.name);
+        if (!p) { p = { id: 'p-' + Date.now() + '-' + i, name: qp.name, license: 'Licence: ' + (qp.license_no || 'n/a'), licenseNo: qp.license_no, sla: 'Licensed partner operator', expanded: true, items: [] }; h.partners.push(p); byName.set(qp.name, p); }
+        p.expanded = true;
+        qp.items.forEach((it, j) => p.items.push({ id: 'i-' + qid + '-' + i + '-' + j, title: it.title, notes: it.notes, price: Number(it.amount), included: it.included, custom: true }));
+      });
+      h.commissionPct = Number(q.commission_pct); h.depositBuffer = Number(q.deposit_fee); h.showCommission = q.show_commission;
+      h.validUntil = q.valid_until; h.paymentInstructions = q.payment_instructions || ''; h.exclusions = (q.exclusions || []).join(', ');
+      h.pax = q.pax; h.corridor = q.corridor || h.corridor; h.travelDates = q.dates || h.travelDates;
+      h.quoteMeta = { id: full.id, ref: full.ref, version: full.version, status: full.status, sentVia: full.sent_via || [] };
+    }
+
+    async function startLive() {
+      renderSession(); setConnection(true);
+      const ops = await api('/api/admin/operators'); live.operators = ops.items.filter(o => o.active);
+      await loadQueue();
+      if (!live.poll) live.poll = setInterval(() => { if (!document.hidden && session.token && !live.busy) loadQueue().catch(() => {}); }, 30000);
+    }
+
+    // ---------------------------------------------------------------- building the payload
+    function toPayload(h) {
+      const partners = h.partners.filter(p => p.items.length).map(p => ({
+        name: p.name, license_no: p.licenseNo || '',
+        items: p.items.map(i => ({ title: i.title, notes: i.notes || '', amount: Number(i.price) || 0, included: Boolean(i.included) }))
+      }));
+      return {
+        traveler_name: h.travelerName, persona: h.persona, corridor: h.corridor, dates: h.travelDates, pax: Number(h.pax) || 1, currency: 'USD',
+        valid_until: h.validUntil, partners: partners, exclusions: String(h.exclusions || '').split(/[,\n]/).map(s => s.trim()).filter(Boolean),
+        commission_pct: Number(h.commissionPct) || 15, deposit_pct: 30, deposit_fee: Number(h.depositBuffer) || 0, show_commission: h.showCommission !== false,
+        payment_instructions: h.paymentInstructions || '', notes: '', designer_name: session.designer || ''
+      };
+    }
+    function validateBeforeSave(h) {
+      if (!h.partners.some(p => p.items.some(i => i.included))) return 'Add and tick at least one inclusion before saving a quote.';
+      if (!h.validUntil || h.validUntil < todayISO(0)) return 'Set a "valid until" date that is today or later.';
+      return '';
+    }
+
+    // ---------------------------------------------------------------- save
+    async function saveQuote(silent) {
+      const h = getSelectedHandoff(); if (!h) return null;
+      const bad = validateBeforeSave(h);
+      if (bad) { showToast('Quote not ready', bad); return null; }
+      if (!LIVE) {
+        const fin = computeFinancials(h);
+        h.savedQuotes = h.savedQuotes || [];
+        const draft = h.savedQuotes.find(s => s.status === 'draft');
+        const snap = { partners: JSON.parse(JSON.stringify(h.partners)), commissionPct: h.commissionPct };
+        if (draft) { draft.total = fin.total; draft.updated_at = new Date().toISOString(); draft.snapshot = snap; }
+        else h.savedQuotes.unshift({ id: 'demo-' + Date.now(), ref: 'DEMO-' + h.id + '-' + (h.savedQuotes.length + 1), version: h.savedQuotes.length + 1, status: 'draft', total: fin.total, currency: 'USD', updated_at: new Date().toISOString(), sent_via: [], snapshot: snap });
+        h.quoteMeta = { id: h.savedQuotes[0].id, ref: h.savedQuotes[0].ref, version: h.savedQuotes[0].version, status: 'draft', sentVia: [] };
+        persistState(); renderAll();
+        if (!silent) showToast('Quote saved (demo)', 'Saved in this browser only. Connect the API to store quotes securely.');
+        return h.quoteMeta;
+      }
+      live.busy = true;
+      try {
+        const sendId = h.quoteMeta && h.quoteMeta.id ? h.quoteMeta.id : null;
+        const full = await api('/api/admin/quotes', { method: 'POST', json: { thread_id: h.id, quote_id: sendId, quote: toPayload(h) } });
+        h.quoteMeta = { id: full.id, ref: full.ref, version: full.version, status: full.status, sentVia: full.sent_via || [] };
+        const qs = await api('/api/admin/quotes?thread_id=' + encodeURIComponent(h.id)); h.savedQuotes = qs.items;
+        renderAll();
+        if (!silent) showToast('Quote saved', h.quoteMeta.ref + ' (version ' + full.version + ') is saved as a draft. Totals confirmed by the server: ' + formatUSD(full.totals.total) + '.');
+        return h.quoteMeta;
+      } catch (e) {
+        if (e.status !== 401) showToast('Could not save the quote', e.message);
+        return null;
+      } finally { live.busy = false; }
+    }
+
+    // ---------------------------------------------------------------- preview modal
+    function releaseBlobs() { live.blobUrls.forEach(u => URL.revokeObjectURL(u)); live.blobUrls = []; }
+
+    async function openPreview() {
+      const h = getSelectedHandoff(); if (!h) return;
+      const meta = await saveQuote(true); if (!meta) return;
+      live.preview = { tab: 'pdf', quoteId: meta.id };
+      document.getElementById('preview-title').textContent = 'Branded Quote • ' + (meta.ref || h.id);
+      renderPreviewMeta(h);
+      openModal('preview-modal');
+      await showPreviewTab(LIVE ? 'pdf' : 'image');
+    }
+    function renderPreviewMeta(h) {
+      const fin = computeFinancials(h);
+      const note = document.getElementById('preview-summary');
+      note.textContent = h.travelerName + ' • ' + h.pax + ' pax • Total ' + formatUSD(fin.total) + ' • ' + formatUSD(fin.perPerson) + ' per person • Deposit ' + formatUSD(fin.deposit);
+      const consent = document.getElementById('preview-consent');
+      const box = document.getElementById('preview-consent-confirm');
+      if (h.consent) { consent.className = 'tag-pill is-positive'; consent.textContent = 'Traveler consent: YES'; box.hidden = true; }
+      else { consent.className = 'tag-pill is-orange'; consent.textContent = 'Traveler consent: not recorded'; box.hidden = false; document.getElementById('preview-consent-check').checked = false; }
+      const demo = !LIVE;
+      ['preview-send-pdf', 'preview-send-image', 'preview-resolve', 'tab-pdf'].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = demo; });
+      document.getElementById('preview-demo-note').hidden = !demo;
+      const ref = (h.quoteMeta && h.quoteMeta.status === 'sent');
+      document.getElementById('preview-sent-note').textContent = ref ? 'Sent via ' + (h.quoteMeta.sentVia || []).join(' + ') + '. Editing now creates a new version.' : 'Draft. Not yet sent to the traveler.';
+    }
+    async function showPreviewTab(tab) {
+      const h = getSelectedHandoff(); if (!h) return;
+      live.preview.tab = tab;
+      document.getElementById('tab-pdf').classList.toggle('is-active', tab === 'pdf');
+      document.getElementById('tab-image').classList.toggle('is-active', tab === 'image');
+      const host = document.getElementById('preview-stage'); releaseBlobs(); document.getElementById('preview-open-link').hidden = true; host.innerHTML = '<p class="modal-hint">Rendering…</p>';
+      try {
+        if (!LIVE) {
+          const c = drawQuoteCanvas(h); const img = document.createElement('img'); img.alt = 'Quote card preview'; img.src = c.toDataURL('image/png'); img.className = 'preview-img';
+          host.innerHTML = ''; host.appendChild(img); return;
+        }
+        const blob = await api('/api/admin/quotes/' + encodeURIComponent(live.preview.quoteId) + '/' + (tab === 'pdf' ? 'pdf' : 'image'), { blob: true });
+        const url = URL.createObjectURL(blob); live.blobUrls.push(url); host.innerHTML = '';
+        const link = document.getElementById('preview-open-link'); link.hidden = tab !== 'pdf'; link.href = url;
+        if (tab === 'pdf') { const f = document.createElement('iframe'); f.title = 'PDF quote preview'; f.src = url; f.className = 'preview-frame'; host.appendChild(f); }
+        else { const img = document.createElement('img'); img.alt = 'Quote card preview'; img.src = url; img.className = 'preview-img'; host.appendChild(img); }
+      } catch (e) { host.innerHTML = '<p class="modal-hint">' + escapeHtml(e.message) + '</p>'; }
+    }
+
+    // ---------------------------------------------------------------- downloads
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob); const a = document.createElement('a');
+      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+    async function downloadQuote(kind, qid) {
+      const h = getSelectedHandoff(); if (!h) return;
+      qid = qid || (live.preview && live.preview.quoteId);
+      try {
+        if (!LIVE) {
+          if (kind !== 'image') { showToast('PDF needs the API', 'Connect the API to generate the PDF. You can download the image card now.'); return; }
+          drawQuoteCanvas(h).toBlob(b => triggerBlobDownload(b, 'lawi-quote-' + fileSafe(h.id) + '.png'), 'image/png'); return;
+        }
+        const res = await fetch(CFG.apiBase + '/api/admin/quotes/' + encodeURIComponent(qid) + '/' + kind + '?download=true', { headers: { 'Authorization': 'Bearer ' + session.token } });
+        if (!res.ok) throw new ApiError('Download failed (' + res.status + ')', res.status);
+        const cd = res.headers.get('Content-Disposition') || ''; const m = /filename="([^"]+)"/.exec(cd);
+        triggerBlobDownload(await res.blob(), m ? m[1] : ('lawi-quote.' + (kind === 'pdf' ? 'pdf' : 'png')));
+      } catch (e) { showToast('Could not download', e.message); }
+    }
+
+    // ---------------------------------------------------------------- send and resolve
+    async function sendQuote(kind, fromModal) {
+      const h = getSelectedHandoff(); if (!h || !LIVE) return;
+      const meta = fromModal ? { id: live.preview.quoteId } : await saveQuote(true); if (!meta) return;
+      const needsOverride = !h.consent;
+      if (needsOverride && fromModal && !document.getElementById('preview-consent-check').checked) {
+        showToast('Confirm consent first', 'This traveler has no recorded consent. Tick the confirmation box to send anyway (it is logged).'); return;
+      }
+      const msgEl = document.getElementById('wa-message-preview');
+      live.busy = true;
+      try {
+        const r = await api('/api/admin/quotes/' + encodeURIComponent(meta.id) + '/send', { method: 'POST', json: { format: kind, message: msgEl ? msgEl.value.slice(0, 1000) : '', confirm_no_consent: needsOverride } });
+        if (r.delivered) {
+          h.quoteMeta = { id: r.quote.id, ref: r.quote.ref, version: r.quote.version, status: r.quote.status, sentVia: r.quote.sent_via };
+          const qs = await api('/api/admin/quotes?thread_id=' + encodeURIComponent(h.id)); h.savedQuotes = qs.items;
+          showToast(kind === 'pdf' ? 'PDF sent on WhatsApp' : 'Image quote card sent on WhatsApp', h.quoteMeta.ref + ' was delivered to ' + h.travelerName + '.');
+        } else {
+          showToast('Not delivered', 'WhatsApp could not deliver this (the 24h window may be closed; a reopen template was sent if one is set). The quote stays a draft.');
+        }
+        renderAll(); if (fromModal) renderPreviewMeta(h);
+        return r.delivered;
+      } catch (e) { if (e.status !== 401) showToast('Could not send', e.message); return false; }
+      finally { live.busy = false; }
+    }
+    async function resolveHandoffNow(fromModal) {
+      const h = getSelectedHandoff(); if (!h || !LIVE) return false;
+      const fin = computeFinancials(h);
+      try {
+        await api('/api/admin/handoffs/' + encodeURIComponent(h.id) + '/resolve', { method: 'POST', json: {
+          designer_name: session.designer, status: 'resolved', quote_id: h.quoteMeta ? h.quoteMeta.id : null,
+          quote_summary: formatUSD(fin.total) + ' for ' + h.pax + ' pax' } });
+        h.status = 'resolved'; renderAll();
+        showToast('Handoff resolved', 'The AI concierge can talk to ' + h.travelerName + ' again.');
+        if (fromModal) closeModal('preview-modal');
+        return true;
+      } catch (e) { if (e.status !== 401) showToast('Could not resolve', e.message); return false; }
+    }
+    async function sendQuoteAndResolveLive() {
+      const btn = document.getElementById('send-resolve-btn'); if (btn) btn.disabled = true;
+      try {
+        const ok = await sendQuote('pdf', false);
+        if (ok) await resolveHandoffNow(false);
+      } finally { if (btn) btn.disabled = false; }
+    }
+
+    // ---------------------------------------------------------------- saved quotes card and quote options
+    function renderSavedQuotes(h) {
+      const list = document.getElementById('saved-quotes-list'); const count = document.getElementById('saved-quotes-count'); if (!list || !h) return;
+      const items = h.savedQuotes || [];
+      if (count) count.textContent = items.length + (items.length === 1 ? ' version' : ' versions');
+      if (!items.length) { list.innerHTML = '<p class="modal-hint">No saved quotes yet. Build the quote, then press Save Quote.</p>'; return; }
+      list.innerHTML = items.map(s => {
+        const sent = s.status === 'sent';
+        const when = fmtShort(s.updated_at || s.created_at);
+        return '<div class="saved-quote-row">' +
+          '<div class="saved-quote-main"><strong>' + escapeHtml(s.ref) + '</strong>' +
+          '<span class="line-notes">' + escapeHtml(formatUSD(s.total)) + ' • ' + escapeHtml(when) + (sent ? ' • sent via ' + escapeHtml((s.sent_via || []).join(' + ')) : '') + '</span></div>' +
+          '<span class="tag-pill ' + (sent ? 'is-positive' : 'is-gold') + '">' + (sent ? 'Sent' : 'Draft') + '</span>' +
+          '<div class="saved-quote-actions">' +
+          (LIVE ? '<button type="button" class="btn-secondary btn-compact" onclick="openSavedQuote(\'' + escapeHtml(s.id) + '\')">Open</button>' +
+                  '<button type="button" class="btn-secondary btn-compact" onclick="downloadQuote(\'pdf\', \'' + escapeHtml(s.id) + '\')">PDF</button>' : '') +
+          (LIVE ? '<button type="button" class="btn-secondary btn-compact" onclick="downloadQuote(\'image\', \'' + escapeHtml(s.id) + '\')">Image</button>' : '') +
+          '</div></div>';
+      }).join('');
+    }
+    async function openSavedQuote(qid) {
+      const h = getSelectedHandoff(); if (!h) return;
+      try { await hydrateFromQuote(h, qid); renderAll(); showToast('Quote loaded', 'Loaded ' + h.quoteMeta.ref + ' into the builder. Saving creates a new version if it was already sent.'); }
+      catch (e) { if (e.status !== 401) showToast('Could not open the quote', e.message); }
+    }
+    function renderQuoteOptions(h) {
+      if (!h) return;
+      const set = (id, v) => { const el = document.getElementById(id); if (el) { if (el.type === 'checkbox') el.checked = Boolean(v); else el.value = v == null ? '' : v; } };
+      set('opt-valid-until', h.validUntil || todayISO(14)); set('opt-deposit-fee', h.depositBuffer || 0); set('opt-show-commission', h.showCommission !== false);
+      set('opt-exclusions', h.exclusions || ''); set('opt-payment', h.paymentInstructions || '');
+      const st = document.getElementById('quote-status-line');
+      if (st) {
+        const m = h.quoteMeta;
+        st.textContent = m ? (m.ref + ' • version ' + m.version + ' • ' + (m.status === 'sent' ? 'sent via ' + (m.sentVia || []).join(' + ') : 'draft')) : 'Not saved yet';
+      }
+      const banner = document.getElementById('consent-banner');
+      if (banner) banner.hidden = !LIVE || h.consent !== false || h.status === 'resolved';
+    }
+    function updateQuoteOption(field, value) {
+      const h = getSelectedHandoff(); if (!h) return;
+      if (field === 'validUntil') h.validUntil = value;
+      else if (field === 'depositBuffer') { h.depositBuffer = Math.max(0, Number(value) || 0); renderCalculatorAndDispatch(h); }
+      else if (field === 'showCommission') h.showCommission = Boolean(value);
+      else if (field === 'exclusions') h.exclusions = String(value).slice(0, 400);
+      else if (field === 'paymentInstructions') h.paymentInstructions = String(value).slice(0, 600);
+      persistState();
+    }
+    function removeLineItem(partnerId, itemId) {
+      const h = getSelectedHandoff(); if (!h) return;
+      const p = h.partners.find(x => x.id === partnerId); if (!p) return;
+      p.items = p.items.filter(i => i.id !== itemId);
+      renderPartnerAccordions(h); renderCalculatorAndDispatch(h); persistState();
+    }
+
+    // ---------------------------------------------------------------- demo-mode image card (also the offline fallback)
+    function drawQuoteCanvas(h) {
+      const fin = computeFinancials(h); const S = 1080; const c = document.createElement('canvas'); c.width = S; c.height = S; const x = c.getContext('2d');
+      x.fillStyle = '#1F4D3A'; x.fillRect(0, 0, S, S); x.strokeStyle = '#C8962E'; x.lineWidth = 3; x.strokeRect(28, 28, S - 56, S - 56);
+      x.textAlign = 'center'; x.fillStyle = '#C8962E'; x.font = '700 36px Georgia, serif'; x.fillText('LAWI VACATIONS & SAFARIS', S / 2, 130);
+      x.fillStyle = '#E8832A'; x.font = '700 20px sans-serif'; x.fillText('PERSONALISED QUOTE (DEMO)', S / 2, 172);
+      x.fillStyle = '#FBF3E4'; x.font = '30px Georgia, serif'; x.fillText('Prepared for ' + h.travelerName.split(' ')[0], S / 2, 240);
+      x.fillStyle = '#E9DFC8'; x.font = '24px sans-serif'; x.fillText((h.corridor + ' • ' + h.travelDates + ' • ' + h.pax + ' pax').slice(0, 70), S / 2, 284);
+      x.textAlign = 'left'; x.font = '23px sans-serif'; let y = 350, n = 0;
+      h.partners.forEach(p => p.items.forEach(i => { if (i.included && n < 6) { x.fillStyle = '#C8962E'; x.fillText('•', 130, y); x.fillStyle = '#FBF3E4'; x.fillText(String(i.title).slice(0, 62), 158, y); y += 36; n++; } }));
+      x.fillStyle = '#FBF3E4'; x.beginPath(); x.roundRect ? x.roundRect(90, 700, 900, 200, 20) : x.rect(90, 700, 900, 200); x.fill();
+      x.textAlign = 'center'; x.fillStyle = '#B35A0F'; x.font = '700 19px sans-serif'; x.fillText('TOTAL OFFICIAL QUOTE', S / 2, 740);
+      x.fillStyle = '#1F4D3A'; x.font = '700 64px Georgia, serif'; x.fillText(formatUSD(fin.total), S / 2, 810);
+      x.fillStyle = '#1A2B22'; x.font = '700 26px sans-serif'; x.fillText(formatUSD(fin.perPerson) + ' per person sharing', S / 2, 858);
+      x.fillStyle = '#44544B'; x.font = '22px sans-serif'; x.fillText('Suggested 30% deposit: ' + formatUSD(fin.deposit), S / 2, 888);
+      x.fillStyle = '#C9D8CF'; x.font = '18px sans-serif'; x.fillText('Valid until ' + h.validUntil + ' • Final prices confirmed by the licensed operator', S / 2, 1000);
+      x.fillStyle = '#C8962E'; x.font = '700 20px sans-serif'; x.fillText('lawitravel.com', S / 2, 1032);
+      return c;
     }
 
     document.addEventListener(`DOMContentLoaded`, initDashboard);
