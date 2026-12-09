@@ -10,10 +10,9 @@
 Run:  uvicorn lawi.service.app:app_factory --factory --host 0.0.0.0 --port 8000"""
 import hmac, json, logging, os
 from contextlib import asynccontextmanager
-from typing import Optional
+from typing import Literal, Optional
 
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query, Request
-from fastapi.responses import Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse
@@ -43,6 +42,12 @@ class Decision(BaseModel):
 class Resolve(BaseModel):
     model_config = ConfigDict(extra='forbid')
     resolved: bool
+
+
+class KillSwitch(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    scope: Literal['all', 'llm']
+    on: bool
 
 
 class ChatIn(BaseModel):
@@ -84,67 +89,10 @@ class QuoteIn(BaseModel):
 
 
 class ResolveQuote(BaseModel):
-    """Spec contract (designer_name, status, partner_quote_url, quote_summary, whatsapp_message) plus quote_id.
-    The older body {quote, traveler_name} still works: it renders and sends a simple PDF in one step."""
     model_config = ConfigDict(extra='forbid')
-    quote: Optional[QuoteIn] = None
+    quote: QuoteIn
     traveler_name: constr(max_length=120) = ''
     owner: constr(max_length=100) = ''
-    designer_name: constr(max_length=80) = ''
-    status: Optional[constr(pattern=r'^(resolved|Resolved)$')] = None
-    quote_id: Optional[constr(max_length=40)] = None
-    partner_quote_url: constr(max_length=300) = ''
-    quote_summary: constr(max_length=300) = ''
-    whatsapp_message: Optional[constr(min_length=1, max_length=1000)] = None
-
-
-class DesignerItem(BaseModel):
-    model_config = ConfigDict(extra='forbid')
-    title: constr(min_length=1, max_length=200)
-    notes: constr(max_length=200) = ''
-    amount: float = Field(ge=0, le=10_000_000)
-    included: bool = True
-
-
-class DesignerPartner(BaseModel):
-    model_config = ConfigDict(extra='forbid')
-    name: constr(min_length=1, max_length=120)
-    license_no: constr(max_length=80) = ''
-    items: list[DesignerItem] = Field(max_length=60)
-
-
-class DesignerQuote(BaseModel):
-    model_config = ConfigDict(extra='forbid')
-    traveler_name: constr(max_length=120) = ''
-    persona: constr(max_length=20) = ''
-    corridor: constr(max_length=200) = ''
-    dates: constr(max_length=100) = ''
-    pax: conint(ge=1, le=40)
-    currency: constr(min_length=3, max_length=3) = 'USD'
-    valid_until: constr(pattern=r'^\d{4}-\d{2}-\d{2}$')
-    partners: list[DesignerPartner] = Field(min_length=1, max_length=8)
-    exclusions: list[constr(max_length=200)] = Field(default=[], max_length=20)
-    commission_pct: float = Field(default=15, ge=0, le=25)
-    deposit_pct: float = Field(default=30, ge=0, le=100)
-    deposit_fee: float = Field(default=0, ge=0, le=10000)
-    show_commission: bool = True
-    payment_instructions: constr(max_length=600) = ''
-    notes: constr(max_length=1000) = ''
-    designer_name: constr(max_length=80) = ''
-
-
-class SaveQuote(BaseModel):
-    model_config = ConfigDict(extra='forbid')
-    thread_id: constr(min_length=3, max_length=80)
-    quote_id: Optional[constr(max_length=40)] = None
-    quote: DesignerQuote
-
-
-class SendQuote(BaseModel):
-    model_config = ConfigDict(extra='forbid')
-    format: constr(pattern=r'^(pdf|image)$')
-    message: constr(max_length=1000) = ''
-    confirm_no_consent: bool = False
 
 
 class Reply(BaseModel):
@@ -169,7 +117,7 @@ def create_app(settings: ServiceSettings, *, conversations=None, pg_settings=Non
     if conversations is not None:
         app.state.conv = conversations
     if settings.cors_origins:
-        app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=['GET', 'POST', 'OPTIONS'], expose_headers=['Content-Disposition'],
+        app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=['GET', 'POST', 'OPTIONS'],
                            allow_headers=['content-type', 'authorization'], max_age=600)
 
     @app.middleware('http')
@@ -206,19 +154,11 @@ def create_app(settings: ServiceSettings, *, conversations=None, pg_settings=Non
         return request.app.state.conv
 
     def admin(request: Request):
-        """Bearer auth. Returns who is calling: a designer name (LAWI_DESIGNER_TOKENS) or 'admin' (LAWI_ADMIN_TOKEN)."""
-        tokens = dict(settings.designer_tokens)
-        if settings.admin_token: tokens.setdefault('admin', settings.admin_token)
-        if not tokens:
-            raise HTTPException(503, 'admin API is disabled: set LAWI_ADMIN_TOKEN or LAWI_DESIGNER_TOKENS')
+        if not settings.admin_token:
+            raise HTTPException(503, 'admin API is disabled: set LAWI_ADMIN_TOKEN')
         auth = request.headers.get('authorization', '')
-        if auth.startswith('Bearer '):
-            got = auth[7:]
-            who = None
-            for name, tok in tokens.items():          # compare against every token: no early exit on the first match
-                if hmac.compare_digest(got, tok): who = who or name
-            if who: return who
-        raise HTTPException(401, 'unauthorized')
+        if not (auth.startswith('Bearer ') and hmac.compare_digest(auth[7:], settings.admin_token)):
+            raise HTTPException(401, 'unauthorized')
 
     def full_mode_only():
         if settings.mode != 'full':
@@ -336,6 +276,14 @@ def create_app(settings: ServiceSettings, *, conversations=None, pg_settings=Non
         return result
 
     # ------------------------------------------------------------ admin
+    @app.get('/admin/kill-switch', dependencies=[Depends(admin)])
+    async def kill_state(c=Depends(conv)):
+        return c.kill_state()
+
+    @app.post('/admin/kill-switch', dependencies=[Depends(admin)])
+    async def kill_set(body: KillSwitch, c=Depends(conv)):
+        return c.set_kill(body.scope, body.on)
+
     @app.get('/admin/queue', dependencies=[Depends(admin)])
     async def queue(c=Depends(conv)):
         return {'items': await run_in_threadpool(c.queue)}
@@ -364,43 +312,9 @@ def create_app(settings: ServiceSettings, *, conversations=None, pg_settings=Non
     async def thread_v8(thread_id: str, c=Depends(conv)):
         return await run_in_threadpool(c.thread_detail, thread_id)
 
-    @app.post('/api/admin/handoffs/{thread_id}/resolve')
-    async def resolve_handoff_v8(thread_id: str, body: ResolveQuote, actor: str = Depends(admin), c=Depends(conv)):
-        who = body.designer_name or body.owner or actor
-        if body.quote is not None:                  # older one-step contract: render and send a simple PDF
-            return await run_in_threadpool(c.resolve_quote_handoff, thread_id, body.quote.model_dump(), body.traveler_name, who)
-        return await run_in_threadpool(c.resolve_v8, thread_id, who, body.quote_id, body.whatsapp_message, body.quote_summary, body.partner_quote_url)
-
-    # ---- designer quotes: save, list, preview/download, send, audit
-    @app.get('/api/admin/operators')
-    async def operators(actor: str = Depends(admin), c=Depends(conv)):
-        return {'items': await run_in_threadpool(c.operators)}
-
-    @app.post('/api/admin/quotes')
-    async def quote_save(body: SaveQuote, actor: str = Depends(admin), c=Depends(conv)):
-        return await run_in_threadpool(c.quote_save, body.thread_id, body.quote.model_dump(), actor, body.quote_id)
-
-    @app.get('/api/admin/quotes')
-    async def quote_list(thread_id: str, actor: str = Depends(admin), c=Depends(conv)):
-        return {'items': await run_in_threadpool(c.quote_list, thread_id)}
-
-    @app.get('/api/admin/quotes/{quote_id}')
-    async def quote_get(quote_id: str, actor: str = Depends(admin), c=Depends(conv)):
-        return await run_in_threadpool(c.quote_get, quote_id)
-
-    @app.get('/api/admin/quotes/{quote_id}/{kind}')
-    async def quote_file(quote_id: str, kind: str, download: bool = False, actor: str = Depends(admin), c=Depends(conv)):
-        if kind not in ('pdf', 'image'): raise HTTPException(404, 'not found')
-        blob, mime, name = await run_in_threadpool(c.quote_file, quote_id, kind, actor, download)
-        return Response(blob, media_type=mime, headers={'Content-Disposition': f'{"attachment" if download else "inline"}; filename="{name}"'})
-
-    @app.post('/api/admin/quotes/{quote_id}/send')
-    async def quote_send(quote_id: str, body: SendQuote, actor: str = Depends(admin), c=Depends(conv)):
-        return await run_in_threadpool(c.quote_send, quote_id, body.format, actor, body.message or None, body.confirm_no_consent)
-
-    @app.get('/api/admin/audit')
-    async def audit(thread_id: Optional[str] = None, actor: str = Depends(admin), c=Depends(conv)):
-        return {'items': await run_in_threadpool(c.audit, thread_id)}
+    @app.post('/api/admin/handoffs/{thread_id}/resolve', dependencies=[Depends(admin)])
+    async def resolve_handoff_v8(thread_id: str, body: ResolveQuote, c=Depends(conv)):
+        return await run_in_threadpool(c.resolve_quote_handoff, thread_id, body.quote.model_dump(), body.traveler_name, body.owner or None)
 
     @app.get('/admin/leads', dependencies=[Depends(admin)])
     async def leads(status: Optional[str] = None, c=Depends(conv)):

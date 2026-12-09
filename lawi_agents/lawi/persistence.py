@@ -141,7 +141,7 @@ def schema_status(pool: ConnectionPool) -> dict:
             "select table_name from information_schema.tables where table_schema = 'public'").fetchall()}
         ver = c.execute('select max(v) as v from checkpoint_migrations').fetchone()['v'] if 'checkpoint_migrations' in tables else None
     want = {'checkpoints', 'checkpoint_blobs', 'checkpoint_writes', 'checkpoint_migrations', 'lawi_bookings',
-            'lawi_inbox', 'lawi_queue', 'lawi_index', 'lawi_leads', 'lawi_quotes', 'lawi_audit', 'destinations', 'hotels_and_lodges',
+            'lawi_inbox', 'lawi_queue', 'lawi_index', 'lawi_leads', 'destinations', 'hotels_and_lodges',
             'experiences', 'visa_and_entry', 'seasonal_tips', 'faq', 'leads_register', 'handoffs_log', 'airport_transfers',
             'airlines', 'car_rentals'}
     return {'ok': want <= tables, 'missing': sorted(want - tables), 'checkpoint_migration_version': ver,

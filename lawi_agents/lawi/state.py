@@ -1,7 +1,7 @@
 from typing import TypedDict, Annotated, Literal
 from langgraph.graph.message import add_messages
 
-MARKET_PERSONA = {'A': 'amani', 'B': 'nia', 'C': 'lerato'}
+MARKET_PERSONA = {'A': 'kito', 'B': 'kito', 'C': 'kito'}    # v9: Kito is the only active persona; Amani, Nia and Lelato are regional personas now
 
 class LawiState(TypedDict, total=False):
     messages: Annotated[list, add_messages]

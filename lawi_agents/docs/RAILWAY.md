@@ -31,8 +31,6 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"    # LAWI_ADMIN_TOK
 | `WHATSAPP_REOPEN_TEMPLATE` | name of your approved template (recommended) |
 | `TRAVELPAYOUTS_TOKEN`, `TRAVELPAYOUTS_MARKER` | optional; without the token you get tracked links but no prices |
 | `LAWI_OPERATORS_JSON` | your licensed operators: `{"operators":[{"id":"KE-1","name":"...","countries":["KE"],"license_no":"...","license_expires":"2027-06-30","email":"...","specialties":["migration"],"sample":false}]}` (see `data/operators.TEMPLATE.json`). **Required**: production refuses sample operators |
-| `LAWI_DESIGNER_TOKENS` | optional, one token per designer so the audit trail names who sent each quote: `{"Amina":"<24+ char token>","Joseph":"<token>"}`. `LAWI_ADMIN_TOKEN` keeps working as a shared fallback |
-| `LAWI_CORS_ORIGINS` (designer desk) | add the designer site origin, e.g. `https://lawitravel-designer.netlify.app`, to the list above |
 | `LAWI_ALERT_WEBHOOK_URL` | optional Slack-compatible URL for designer alerts |
 | `WEB_CONCURRENCY` | `2` (default). Each worker holds up to `LAWI_PG_POOL_MAX` (10) DB connections |
 
@@ -65,6 +63,3 @@ Every row needs `source_url` and `last_verified`. Until rows are loaded the bot 
 * **Scaling:** rate limits are per instance. If you run several replicas, limits apply per replica.
 * **Rollback:** Railway → Deployments → Redeploy a previous build. The migration is additive and idempotent.
 * **Secrets in logs:** the app never logs message text, names or phone numbers. Keep it that way if you add logging.
-
-## Designer desk endpoints
-The designer dashboard (Netlify) calls `/api/admin/handoffs`, `/api/admin/threads/{id}`, `/api/admin/quotes` (save, list, get), `/api/admin/quotes/{id}/file?format=pdf|image` and `/api/admin/quotes/{id}/send`. Quotes are stored encrypted; each send is written to the audit log.

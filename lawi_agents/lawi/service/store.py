@@ -16,7 +16,6 @@ class MemoryServiceStore:
     def __init__(self):
         self._lock = threading.RLock()
         self.seen, self.queue, self.index, self.leads, self._tlocks = {}, {}, {}, {}, {}
-        self.quotes, self.audit = {}, []
 
     def mark_seen(self, msg_id):
         with self._lock:
@@ -76,34 +75,6 @@ class MemoryServiceStore:
     def lead_set_status(self, lead_id, status):
         with self._lock: self.leads[lead_id]['status'] = status; self.leads[lead_id]['updated_at'] = _now()
 
-    # ---- designer quotes (metadata here; the quote itself lives encrypted in the vault) and the audit trail
-    def quote_save(self, qid, thread_id, ref, version, vault_ref, total, currency, actor):
-        with self._lock:
-            self.quotes[qid] = {'id': qid, 'thread_id': thread_id, 'ref': ref, 'version': version, 'status': 'draft', 'vault_ref': vault_ref,
-                                'total': float(total), 'currency': currency, 'created_by': actor, 'created_at': _now(), 'updated_at': _now(),
-                                'sent_at': None, 'sent_via': []}
-
-    def quote_update(self, qid, vault_ref, total):
-        with self._lock:
-            q = self.quotes[qid]; q.update(vault_ref=vault_ref, total=float(total), updated_at=_now())
-
-    def quote_get(self, qid):
-        with self._lock: return dict(self.quotes[qid]) if qid in self.quotes else None
-
-    def quote_list(self, thread_id):
-        with self._lock: return sorted((dict(q) for q in self.quotes.values() if q['thread_id'] == thread_id), key=lambda q: -q['version'])
-
-    def quote_mark_sent(self, qid, via):
-        with self._lock:
-            q = self.quotes[qid]; q['status'] = 'sent'; q['sent_at'] = _now()
-            if via not in q['sent_via']: q['sent_via'] = q['sent_via'] + [via]
-
-    def audit_add(self, actor, action, thread_id='', quote_id='', detail=None):
-        with self._lock: self.audit.append({'at': _now(), 'actor': actor, 'action': action, 'thread_id': thread_id, 'quote_id': quote_id, 'detail': detail or {}})
-
-    def audit_list(self, thread_id=None, limit=200):
-        with self._lock: return [dict(a) for a in reversed(self.audit) if thread_id in (None, a['thread_id'])][:limit]
-
     def purge_inbox(self, days):
         with self._lock:
             cutoff = time.time() - days * 86400
@@ -129,16 +100,6 @@ SERVICE_DDL = [
     """create table if not exists lawi_leads (
         lead_id text primary key, thread_id text not null, operator_id text not null, lead_ref text not null,
         status text not null, created_at timestamptz not null default now(), updated_at timestamptz not null default now())""",
-    """create table if not exists lawi_quotes (
-        id text primary key, thread_id text not null, ref text not null, version int not null, status text not null default 'draft',
-        vault_ref text not null, total numeric(12,2) not null, currency text not null, created_by text not null,
-        created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
-        sent_at timestamptz, sent_via text[] not null default '{}')""",
-    "create index if not exists lawi_quotes_thread_idx on lawi_quotes (thread_id)",
-    """create table if not exists lawi_audit (
-        id bigserial primary key, at timestamptz not null default now(), actor text not null, action text not null,
-        thread_id text not null default '', quote_id text not null default '', detail jsonb not null default '{}'::jsonb)""",
-    "create index if not exists lawi_audit_thread_idx on lawi_audit (thread_id, at)",
 ]
 
 
@@ -230,40 +191,6 @@ class PgServiceStore:
 
     def lead_set_status(self, lead_id, status):
         self._q('update lawi_leads set status = %s, updated_at = now() where lead_id = %s', (status, lead_id))
-
-    # ---- designer quotes and audit trail
-    @staticmethod
-    def _quote(r):
-        return {'id': r['id'], 'thread_id': r['thread_id'], 'ref': r['ref'], 'version': r['version'], 'status': r['status'],
-                'vault_ref': r['vault_ref'], 'total': float(r['total']), 'currency': r['currency'], 'created_by': r['created_by'],
-                'created_at': r['created_at'].isoformat(), 'updated_at': r['updated_at'].isoformat(),
-                'sent_at': r['sent_at'].isoformat() if r['sent_at'] else None, 'sent_via': list(r['sent_via'] or [])}
-
-    def quote_save(self, qid, thread_id, ref, version, vault_ref, total, currency, actor):
-        self._q('insert into lawi_quotes (id, thread_id, ref, version, vault_ref, total, currency, created_by) values (%s,%s,%s,%s,%s,%s,%s,%s)',
-                (qid, thread_id, ref, version, vault_ref, total, currency, actor))
-
-    def quote_update(self, qid, vault_ref, total):
-        self._q('update lawi_quotes set vault_ref = %s, total = %s, updated_at = now() where id = %s', (vault_ref, total, qid))
-
-    def quote_get(self, qid):
-        rows = self._q('select * from lawi_quotes where id = %s', (qid,))
-        return self._quote(rows[0]) if rows else None
-
-    def quote_list(self, thread_id):
-        return [self._quote(r) for r in self._q('select * from lawi_quotes where thread_id = %s order by version desc', (thread_id,))]
-
-    def quote_mark_sent(self, qid, via):
-        self._q("update lawi_quotes set status = 'sent', sent_at = now(), sent_via = (select array(select distinct unnest(sent_via || %s::text))) where id = %s", (via, qid))
-
-    def audit_add(self, actor, action, thread_id='', quote_id='', detail=None):
-        from psycopg.types.json import Jsonb
-        self._q('insert into lawi_audit (actor, action, thread_id, quote_id, detail) values (%s,%s,%s,%s,%s)', (actor, action, thread_id, quote_id, Jsonb(detail or {})))
-
-    def audit_list(self, thread_id=None, limit=200):
-        rows = self._q('select * from lawi_audit order by id desc limit %s', (limit,)) if thread_id is None else \
-               self._q('select * from lawi_audit where thread_id = %s order by id desc limit %s', (thread_id, limit))
-        return [{'at': r['at'].isoformat(), 'actor': r['actor'], 'action': r['action'], 'thread_id': r['thread_id'], 'quote_id': r['quote_id'], 'detail': r['detail']} for r in rows]
 
     def purge_inbox(self, days):
         return self._q("delete from lawi_inbox where seen_at < now() - make_interval(days => %s)", (days,))

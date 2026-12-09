@@ -36,7 +36,7 @@ set and a pilot plan. Run it:
 interrupts, the evaluation harness (verified to fail when the booking gates or PII redaction are disabled).
 
 **Stubbed, for you to replace:**
-- **Agent "brains" are deterministic policies, not Claude.** Intake is a step machine with regex
+- **Agent "brains" are deterministic policies. Claude (v9) only answers traveler questions** (see `docs/CLAUDE_LAYER.md`, off by default). Intake is a step machine with regex
   parsing; planner picks from fixed templates. To use Claude, replace a node with
   `create_react_agent(ChatAnthropic(...), tools, prompt=PART5_PROMPT)` and keep the same tools, the
   validator and the gates. Run `eval/run_eval.py` on every change.
@@ -47,6 +47,11 @@ interrupts, the evaluation harness (verified to fail when the booking gates or P
 - **Payments** use a sandbox. Use your gateway's hosted, tokenized checkout and verify its signatures.
 - **Checkpointer** is in-memory. Use `PostgresSaver` in production.
 - Only Kenya templates exist (10-day A, 7-day family B, 3-day weekend C).
+
+## Claude answer layer (v9)
+Layered prompts (core v1.1 + persona + region + agent role), output guardrails, a global kill switch and the 55-case suite.
+Off by default (`LAWI_LLM=off`). Read `docs/CLAUDE_LAYER.md`. Tests: `tests/test_llm_layer.py`, `tests/test_live_suite.py`.
+Live run: `python -m eval.live_suite` (needs `ANTHROPIC_API_KEY`).
 
 ## Production persistence (PostgresSaver)
 `lawi/persistence.py`, `lawi/booking_store.py`, `scripts/`, `sql/roles.sql`, `docker-compose.yml`,

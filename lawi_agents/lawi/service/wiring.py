@@ -7,6 +7,8 @@ from ..operators import default_registry
 from ..db_helpers import MemoryDb, PgDb
 from ..flight import FlightLogisticsAgent, TravelpayoutsClient
 from ..webchat import build_web_graph
+from ..answer import Answerer
+from ..llm import make_llm
 from ..persistence import DEV_PEPPER, thread_id_for, make_deps, schema_status
 from .runner import Conversations, StoringLeadSender
 from .store import MemoryServiceStore, PgServiceStore
@@ -14,7 +16,7 @@ from .whatsapp import WhatsAppClient, RecordingClient
 
 
 def build_conversations(settings, *, rt=None, wa=None, designer_notifier=None, lead_sender=None, operators=None,
-                        supplier=None, payments=None, checkpointer=None, payment_verifier=None, db=None, flight=None, **deps_kw):
+                        supplier=None, payments=None, checkpointer=None, payment_verifier=None, db=None, flight=None, llm=None, **deps_kw):
     operators = operators or default_registry()
     operators.validate(production=settings.production)
     inner = lead_sender or (WebhookLeadSender(settings.lead_webhook_url) if settings.lead_webhook_url else RecordingLeadSender())
@@ -32,7 +34,10 @@ def build_conversations(settings, *, rt=None, wa=None, designer_notifier=None, l
             watch = json.load(open(settings.datv_watchlist_path))
         flight = FlightLogisticsAgent(client=TravelpayoutsClient(settings.travelpayouts_token, settings.travelpayouts_marker),
                                       airlines=lambda: db.kb_list('airlines', limit=50), watchlist=watch, marker=settings.travelpayouts_marker)
-    deps_kw.update(db=db, flight=flight)
+    client = llm if llm is not None else (make_llm(settings.anthropic_api_key, settings.llm_model) if settings.llm != 'off' else None)
+    kill = lambda: store.lookup('kill', 'all') is not None or store.lookup('kill', 'llm') is not None     # global switch, checked on every turn
+    answerer = Answerer(db, client, mode=settings.llm, active=settings.active_personas, killed=kill)
+    deps_kw.update(db=db, flight=flight, answerer=answerer)
     thread_for = lambda phone: thread_id_for(phone, settings.case_number, pepper)
     storing = StoringLeadSender(inner, store, thread_for)
     kw = dict(mode=settings.mode, operators=operators, lead_sender=storing, **deps_kw)
@@ -52,4 +57,4 @@ def build_conversations(settings, *, rt=None, wa=None, designer_notifier=None, l
     ready = (lambda: schema_status(rt.pool)['ok']) if rt is not None else None
     return Conversations(graph=graph, deps=deps, store=store, wa=wa, notifier=designer_notifier, settings=settings,
                          pepper=pepper, lead_inner=inner, payment_verifier=verifier, ready_check=ready,
-                         web_graph=build_web_graph(db, flight), flight=flight)
+                         web_graph=build_web_graph(db, flight, answerer, settings.active_personas), flight=flight)

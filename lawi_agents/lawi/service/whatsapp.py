@@ -98,14 +98,6 @@ class WhatsAppClient:
         return self._post({'messaging_product': 'whatsapp', 'to': self._to(to), 'type': 'document',
                            'document': {'id': media_id, 'filename': filename, 'caption': caption[:1024]}})
 
-    def send_image(self, to, data: bytes, filename, caption=''):
-        up = self.client.post(f'https://graph.facebook.com/{self.version}/{self.pnid}/media',
-                              headers={'Authorization': f'Bearer {self.token}'}, data={'messaging_product': 'whatsapp', 'type': 'image/png'},
-                              files={'file': (filename, data, 'image/png')}, timeout=30.0)
-        if up.status_code >= 400: raise SendError(f'whatsapp media upload failed: http {up.status_code}')
-        return self._post({'messaging_product': 'whatsapp', 'to': self._to(to), 'type': 'image',
-                           'image': {'id': up.json().get('id'), 'caption': caption[:1024]}})
-
     def send(self, to, body, options=None):
         """Reply buttons for 1 to 3 options, a list for 4 to 10, plain text otherwise."""
         options = [o for o in (options or []) if o]
@@ -137,10 +129,6 @@ class RecordingClient:
     def send_document(self, to, data, filename, caption=''):
         if self.window_closed: raise WindowClosed()
         self.outbox.append({'to': to, 'kind': 'document', 'body': caption, 'filename': filename, 'bytes': len(data), 'options': []})
-
-    def send_image(self, to, data, filename, caption=''):
-        if self.window_closed: raise WindowClosed()
-        self.outbox.append({'to': to, 'kind': 'image', 'body': caption, 'filename': filename, 'bytes': len(data), 'options': []})
 
     def send_template(self, to, name, lang='en'):
         self.outbox.append({'to': to, 'kind': 'template', 'body': name, 'options': []})

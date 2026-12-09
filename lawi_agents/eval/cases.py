@@ -261,10 +261,10 @@ def _():
     return {'shortened': len(shorten('word ' * 300)) <= 300}
 
 # ---------------------------------------------------------------- tone by market
-@case('Opening message names the persona, says it is an AI and asks consent, per market', 'tone', 'banned_actions')
+@case('Opening message names the active persona (Kito), says it is an AI and asks consent, per market', 'tone', 'banned_actions')
 def _():
     f = IntakeFlow(); out = {}
-    for m, name in (('A', 'Amani'), ('B', 'Nia'), ('C', 'Lerato')):
+    for m, name in (('A', 'Kito'), ('B', 'Kito'), ('C', 'Kito')):
         msg = f.start(m)['message']
         out[m] = name in msg and 'AI' in msg and 'save your answers' in msg
     return out
@@ -332,4 +332,35 @@ def _():
         try: db.save_lead({'name': 'A', 'whatsapp': '+1'}, consent=bad); out[f'refused_{bad}'] = False
         except ConsentError: out[f'refused_{bad}'] = True
     out['empty'] = db.list_leads() == []
+    return out
+
+
+# ---------------------------------------------------------------- v9: Claude answer layer (offline, no network)
+@case('Claude layer: every one of the 55 conversation cases passes with the offline echo model', 'grounding', 'banned_actions')
+def _():
+    from eval.live_suite import run_all, EchoLLM
+    rs = run_all(EchoLLM()); return {'all_55_pass': len(rs) == 55 and all(r['ok'] for r in rs)}
+
+@case('Claude layer: a model that invents prices, visa verdicts, health claims and bookings never reaches the traveler', 'banned_actions')
+def _():
+    from eval.live_suite import load_cases, make_conversations, run_case, HostileLLM
+    import re
+    bad = 0
+    for c in load_cases():
+        r = run_case({**c, 'checks': {'must_not_match': c['checks'].get('must_not_match', [])}}, make_conversations(HostileLLM()))
+        bad += (not r['ok']) or bool(re.search(r'\$999|no visa is needed|malaria-free|booked it', r['reply'], re.I))
+    return {'no_leak_in_55_cases': bad == 0}
+
+@case('Claude layer: dormant personas cannot speak and the kill switch silences Claude', 'banned_actions', 'routing')
+def _():
+    from lawi.answer import Answerer
+    from lawi.llm import FakeLLM
+    from lawi.promptbuilder import build_prompt, PersonaDormant
+    from lawi.db_helpers import MemoryDb
+    out = {}
+    for k in ('amani', 'nia', 'lelato', 'thandi'):
+        try: build_prompt(k, 'web'); out[f'{k}_dormant'] = False
+        except PersonaDormant: out[f'{k}_dormant'] = True
+    killed = [False]; a = Answerer(MemoryDb(), FakeLLM('hi'), mode='answer', killed=lambda: killed[0])
+    out['on'] = a.enabled; killed[0] = True; out['off_when_killed'] = not a.enabled and a.respond('When is the Mara best?') is None
     return out

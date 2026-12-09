@@ -31,7 +31,7 @@ from .mock.supplier import SupplierMock
 from .mock.payments import PaymentSandbox
 from .kb import KnowledgeBase
 from .flight import FlightLogisticsAgent, detect_flight_intent, parse_flight_query, detect_passport
-from .personas import detect_persona
+from .personas import detect_persona, effective_persona, DEFAULT_ACTIVE
 from .db_helpers import MemoryDb
 from .tools.crm import CRM, detect_currency
 
@@ -53,6 +53,7 @@ class Deps:
     lead_sender: object = None
     db: object = None           # knowledge base, leads register and handoffs log (MemoryDb or PgDb)
     flight: object = None       # FlightLogisticsAgent
+    answerer: object = None     # lawi.answer.Answerer (Claude answer node); None or disabled = the deterministic flow
 
     def __post_init__(self):
         if self.mode not in ('referral', 'full'):
@@ -144,6 +145,41 @@ def should_route_to_flight_agent(state):
     return 'flight_agent' if state.get('flight_intent_detected') else 'supervisor'
 
 
+def make_route_after_router(deps):
+    """Flight intent -> flight agent. A traveler QUESTION -> the Claude answer node when it is enabled (LAWI_LLM, kill switch).
+    Everything else -> supervisor, exactly as before."""
+    def route_after_router(state):
+        if state.get('flight_intent_detected'): return 'flight_agent'
+        lh = last_human(state); text = lh.content if lh else ''
+        a = deps.answerer
+        if a is not None and a.should_answer(text) and not (state.get('approval') or {}).get('confirmation_requested'): return 'answer'
+        return 'supervisor'
+    return route_after_router
+
+
+def make_answer(deps):
+    """answer node: Claude answers the question from knowledge-base rows, then the pending intake question is asked again.
+    Falls back to the supervisor (the old flow) if Claude is unavailable."""
+    def answer(state: LawiState):
+        lh = last_human(state); text = lh.content if lh else ''
+        hist = [{'role': m.type, 'content': m.content} for m in state.get('messages', [])[:-1] if m.type in ('human', 'ai')]
+        hist = [{'role': 'user' if h['role'] == 'human' else 'assistant', 'content': h['content']} for h in hist]
+        r = deps.answerer.respond(text, state.get('active_persona'), channel='whatsapp', history=hist)
+        if r is None: return Command(goto='supervisor')
+        body = r.text
+        intake_s = state.get('intake') or {}
+        step = intake_s.get('cursor')
+        if intake_s.get('asked') and step and step != 'done':       # keep the intake on track: ask the pending question again
+            from .intake import PROMPTS, _prompt
+            again = ('Is it OK if we save your answers to prepare your trip?' if step == 'consent'
+                     else (_prompt(step, state.get('market', 'A'))[0] if step in PROMPTS else ''))
+            if again: body += '\n\nTo carry on with your trip plan: ' + again
+        kw = {'buttons': r.options} if r.options else {}
+        return Command(goto=END, update={'messages': [AIMessage(content=body, additional_kwargs=kw)], 'awaiting_user': True,
+                                         'active_persona': r.persona})
+    return answer
+
+
 def make_concierge_router(deps):
     """concierge_router_node: pick the regional persona from keywords and detect flight intent. Pure rules, no model."""
     def concierge_router(state: LawiState):
@@ -151,7 +187,8 @@ def make_concierge_router(deps):
         intake_s = state.get('intake') or {}
         in_intake = bool(intake_s.get('asked')) and intake_s.get('cursor') != 'done'
         intent = detect_flight_intent(text, strict=in_intake)
-        upd = {'active_persona': detect_persona(text, state.get('active_persona'), state.get('market')),
+        upd = {'active_persona': effective_persona(detect_persona(text, state.get('active_persona'), state.get('market')),
+                                                    getattr(deps.answerer, 'active', DEFAULT_ACTIVE)),
                'flight_intent_detected': intent, 'flight_query': parse_flight_query(text) if intent else None}
         passport = detect_passport(text)
         if passport: upd['traveler_passport'] = passport
@@ -402,7 +439,9 @@ def build_graph(deps=None, checkpointer=None):
     b.add_node('concierge_router', make_concierge_router(deps))
     b.add_node('flight_agent', make_flight_agent(deps))
     b.add_edge(START, 'concierge_router')
-    b.add_conditional_edges('concierge_router', should_route_to_flight_agent, {'flight_agent': 'flight_agent', 'supervisor': 'supervisor'})
+    b.add_node('answer', make_answer(deps))
+    b.add_conditional_edges('concierge_router', make_route_after_router(deps),
+                            {'flight_agent': 'flight_agent', 'answer': 'answer', 'supervisor': 'supervisor'})
     b.add_edge('booking', 'supervisor')
     # production: PostgresSaver.from_conn_string(DB_URL) so chats can pause for days
     return b.compile(checkpointer=checkpointer or MemorySaver())

@@ -213,7 +213,7 @@ def test_web_chat_is_grounded_safe_and_hands_off_booking_intent():
     assert 'Tips are appreciated' in chat('is tipping expected?')['replies'][0]['text']
     assert "won't guess" in chat('xylophone quantum')['replies'][0]['text']
     assert chat('malaria dosage please')['blocked'] == 'medical'
-    assert chat('Okavango please')['persona'] == 'lelato'
+    assert chat('Okavango please')['persona'] == 'kito'     # Lelato is dormant: Kito speaks
     f = chat('flights from JFK to Nairobi on 2027-07-15')['replies'][0]['text']; assert 'marker=MK1' in f and FTC_DISCLOSURE in f
     b = chat('I want to book this trip'); assert b['handoff'] and b['replies'][0]['whatsapp_text']
     assert h.client.post('/api/web-chat', json={'session_id': 'sess-12345678', 'message': 'hi', 'persona': 'amani', 'consent': True}).status_code == 200

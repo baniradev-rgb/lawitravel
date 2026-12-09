@@ -4,5 +4,5 @@ pydantic>=2
 pytest
 # Production extras (not needed for the offline tests):
 # langgraph-checkpoint-postgres   (PostgresSaver)
-# langchain-anthropic             (real Claude models for the agent brains)
+# anthropic                       (the Claude answer node, LAWI_LLM=answer; imported only when it is on)
 # langchain-mcp-adapters          (load CRM/supplier/KB tools from MCP servers)

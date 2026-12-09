@@ -11,12 +11,11 @@ from ..graph import LawiApp
 from ..persistence import thread_id_for
 from ..security import redact_pii
 from ..safety import check_prompt_safety
-from ..personas import persona_key
+from ..personas import persona_key, effective_persona
+from ..guardrails import KILL_SWITCH_REPLY, EMERGENCY_REPLY, is_emergency
 from ..intents import detect_booking_intent
 from ..intake import is_yes, is_no
 from ..pdfquote import render_quote_pdf, QuoteError
-from .. import quotes as Q
-import uuid
 from .forms import make_token, read_token
 from .whatsapp import WindowClosed, SendError
 
@@ -165,7 +164,12 @@ class Conversations:
             if self.store.queue_open(thread_id + '~optout', 'opt_out', {}):
                 self.notifier.alert(thread_id, 'opt_out', {})
             self._send(m.sender, thread_id, MSG_OPT_OUT); return 'opt_out'
+        if self.killed():                                     # global kill switch: humans only. STOP above is still honoured
+            if self.store.queue_open(thread_id + '~killed', 'kill_switch', {}): self.notifier.alert(thread_id, 'kill_switch', {})
+            self._send(m.sender, thread_id, KILL_SWITCH_REPLY); return 'kill_switch'
         with self.store.lock(thread_id):
+            if is_emergency(m.text):                          # rule 5, enforced in code: local emergency services first, then a person
+                return self._emergency(thread_id, m)
             if self.store.lookup('consent_pending', thread_id) is not None:
                 return self._consent_reply(thread_id, m)
             if self.store.lookup('human_active', thread_id) is not None:     # a designer has the chat: the bot stays quiet
@@ -202,6 +206,16 @@ class Conversations:
         except Exception: pass
         self.store.queue_close(thread_id)
 
+    def _emergency(self, thread_id, m):
+        clean, _ = redact_pii(m.text)
+        self.store.claim('human_active', thread_id, thread_id)
+        try: self.deps.db.log_handoff(m.sender, 'emergency', clean[:500])
+        except Exception as e: log.error('event=handoff_log_failed thread=%s error=%s', thread_id[:11], type(e).__name__)
+        if self.store.queue_open(thread_id, 'emergency', {'flags': ['emergency']}): self.notifier.alert(thread_id, 'emergency', {'flags': ['emergency']})
+        self._send(m.sender, thread_id, EMERGENCY_REPLY)
+        log.warning('event=emergency thread=%s', thread_id[:11])
+        return 'emergency'
+
     def _start_handoff(self, thread_id, app, m, reason):
         """Booking intent or a quote request: pause the bot (human_active), log to handoffs_log, ask for storage consent."""
         clean, _ = redact_pii(m.text)
@@ -231,124 +245,12 @@ class Conversations:
             self._send(m.sender, thread_id, MSG_CONSENT_NO); return 'consent_no'
         self._send(m.sender, thread_id, MSG_CONSENT_AGAIN); return 'consent_again'
 
-    def _traveler_view(self, thread_id):
-        st = self._app(thread_id).state or {}; b = st.get('trip_brief') or {}
-        return {'name': b.get('contact_name'), 'persona': st.get('active_persona') or {'A': 'kito', 'B': 'nia', 'C': 'kito'}.get(st.get('market'), 'kito'),
-                'brief': {k: b.get(k) for k in ('start_date', 'end_date', 'adults', 'children_ages', 'budget_pp', 'currency', 'interests', 'residence', 'style', 'purpose')},
-                'market': st.get('market'), 'flags': st.get('flags', [])}
-
     def list_handoffs(self, status=None):
         out = []
-        for n, h in enumerate(self.deps.db.thread_handoffs(self.thread_for, status)):
+        for h in self.deps.db.thread_handoffs(self.thread_for, status):
             w = h.pop('whatsapp'); h['whatsapp_masked'] = (w[:4] + '***' + w[-3:]) if len(w) > 8 else '***'
-            h['consent'] = self.deps.db.has_consent(w)
-            if n < 60 and not w.startswith('web:'): h['traveler'] = self._traveler_view(h['thread_id'])
             out.append(h)
         return out
-
-    def operators(self):
-        return [{'id': o.id, 'name': o.name, 'countries': o.countries, 'license_no': o.license_no, 'license_expires': o.license_expires,
-                 'active': o.active, 'sample': o.sample} for o in self.deps.operators.operators]
-
-    # ------------------------------------------------------------ designer quotes: save, render, send, audit
-    def _vault(self): return self.deps.workflow.vault
-
-    def _handoff_rows(self, thread_id, open_only=False):
-        rows = [h for h in self.deps.db.thread_handoffs(self.thread_for) if h['thread_id'] == thread_id and (not open_only or h['status'] != 'Resolved')]
-        if not rows: raise NotFound('no handoff for this thread')
-        return rows
-
-    def _quote_full(self, meta):
-        data = self._vault().get(meta['vault_ref'])
-        return {**{k: v for k, v in meta.items() if k != 'vault_ref'}, 'quote': data, 'totals': Q.compute_totals(data)}
-
-    def quote_save(self, thread_id, quote, actor, quote_id=None):
-        rows = self._handoff_rows(thread_id)
-        existing = self.store.quote_get(quote_id) if quote_id else None
-        if quote_id and (not existing or existing['thread_id'] != thread_id): raise NotFound('unknown quote')
-        versions = self.store.quote_list(thread_id)
-        version = existing['version'] if existing and existing['status'] == 'draft' else (versions[0]['version'] + 1 if versions else 1)
-        ref = f"LAWI-{rows[0]['id']}-{version}"
-        try: data = Q.normalize_quote({**quote, 'ref': ref, 'designer_name': quote.get('designer_name') or actor})
-        except Q.QuoteError as e: raise Conflict(f'quote not valid: {e}')
-        totals = Q.compute_totals(data); vref = self._vault().put(data)
-        if existing and existing['status'] == 'draft':
-            old = existing['vault_ref']; self.store.quote_update(quote_id, vref, totals['total'])
-            try: self._vault().delete(old)
-            except Exception: pass
-            qid = quote_id
-        else:
-            qid = 'q_' + uuid.uuid4().hex[:16]
-            self.store.quote_save(qid, thread_id, ref, version, vref, totals['total'], data['currency'], actor)
-        self.store.audit_add(actor, 'quote_saved', thread_id, qid, {'version': version, 'total': totals['total'], 'currency': data['currency'], 'commission_pct': data['commission_pct']})
-        return self._quote_full(self.store.quote_get(qid))
-
-    def quote_get(self, qid, actor=None):
-        m = self.store.quote_get(qid)
-        if not m: raise NotFound('unknown quote')
-        return self._quote_full(m)
-
-    def quote_list(self, thread_id):
-        return [{k: v for k, v in m.items() if k != 'vault_ref'} for m in self.store.quote_list(thread_id)]
-
-    def quote_file(self, qid, kind, actor, download=False):
-        full = self.quote_get(qid)
-        data = full['quote']
-        if kind == 'pdf': blob, mime, ext = Q.render_pdf(data), 'application/pdf', 'pdf'
-        elif kind == 'image': blob, mime, ext = Q.render_image(data), 'image/png', 'png'
-        else: raise NotFound('unknown format')
-        if download: self.store.audit_add(actor, 'quote_downloaded', full['thread_id'], qid, {'format': kind})
-        return blob, mime, f"Lawi-Travel-Quote-{full['ref']}.{ext}"
-
-    def _send_media(self, thread_id, phone, kind, blob, filename, caption):
-        """Returns True when WhatsApp accepted it. Never raises for a closed window or a send error: it alerts the team."""
-        try:
-            (self.wa.send_document if kind == 'pdf' else self.wa.send_image)(phone, blob, filename, caption)
-            return True
-        except WindowClosed:
-            if self.settings.reopen_template:
-                try: self.wa.send_template(phone, self.settings.reopen_template)
-                except SendError: pass
-            self._delivery_failed(thread_id, 'window_closed')
-        except SendError:
-            self._delivery_failed(thread_id, 'send_error')
-        return False
-
-    def quote_send(self, qid, kind, actor, message=None, confirm_no_consent=False):
-        full = self.quote_get(qid); thread_id = full['thread_id']
-        rows = self._handoff_rows(thread_id); phone = rows[0]['whatsapp']
-        if not phone.startswith('+'): raise Conflict('this handoff came from web chat and has no WhatsApp number: ask the traveler to continue on WhatsApp')
-        if not self.deps.db.has_consent(phone):
-            if not confirm_no_consent: raise Conflict('no recorded consent from this traveler: confirm to send anyway (the override is logged)')
-            self.store.audit_add(actor, 'consent_override', thread_id, qid, {})
-        blob, _, filename = self.quote_file(qid, kind, actor)
-        with self.store.lock(thread_id):
-            ok = self._send_media(thread_id, phone, kind, blob, filename, (message or 'Your personalised Lawi Travel quote')[:1000])
-        self.store.audit_add(actor, 'quote_sent' if ok else 'quote_send_failed', thread_id, qid, {'format': kind, 'total': full['totals']['total']})
-        if ok: self.store.quote_mark_sent(qid, kind)
-        return {'delivered': ok, 'status': 'sent' if ok else 'not_delivered', 'quote': {k: v for k, v in self.store.quote_get(qid).items() if k != 'vault_ref'}}
-
-    def audit(self, thread_id=None): return self.store.audit_list(thread_id)
-
-    def resolve_v8(self, thread_id, actor, quote_id=None, whatsapp_message=None, quote_summary='', partner_quote_url=''):
-        """Spec contract: designer_name, status, partner_quote_url, quote_summary, whatsapp_message. A quote that was sent through
-        quote_send counts as the resolution; or send a message here. The bot is un-paused only when something reached the traveler."""
-        rows = self._handoff_rows(thread_id, open_only=True); phone = rows[0]['whatsapp']
-        if quote_id:
-            m = self.store.quote_get(quote_id)
-            if not m or m['thread_id'] != thread_id: raise NotFound('unknown quote')
-            if m['status'] != 'sent': raise Conflict('send the quote to the traveler before resolving')
-        elif not whatsapp_message:
-            raise Conflict('resolve with a sent quote (quote_id) or a message to the traveler')
-        if whatsapp_message:
-            if not phone.startswith('+'): raise Conflict('no WhatsApp number for this handoff')
-            with self.store.lock(thread_id):
-                if not self._send(phone, thread_id, whatsapp_message[:1000]): return {'status': 'not_delivered', 'delivered': False}
-        for h in rows: self.deps.db.set_handoff(h['id'], 'Resolved', actor)
-        self.store.release('human_active', thread_id); self.store.release('consent_pending', thread_id); self.store.queue_close(thread_id)
-        self.store.audit_add(actor, 'handoff_resolved', thread_id, quote_id or '', {'summary': (quote_summary or '')[:300], 'has_url': bool(partner_quote_url)})
-        log.info('event=handoff_resolved_v8 thread=%s', thread_id[:11])
-        return {'status': 'resolved', 'delivered': True}
 
     def resolve_quote_handoff(self, thread_id, quote, traveler_name='', owner=None):
         """Designer finished: send the branded PDF quote on WhatsApp, mark the handoff resolved, un-pause the bot."""
@@ -503,13 +405,33 @@ class Conversations:
     def web_session_key(self, session_id):
         return thread_id_for('web:' + session_id, 0, self.pepper)
 
+    # ------------------------------------------------------------ global kill switch
+    def killed(self):
+        return self.store.lookup('kill', 'all') is not None
+
+    def kill_state(self):
+        return {'all': self.store.lookup('kill', 'all') is not None, 'llm': self.store.lookup('kill', 'llm') is not None,
+                'llm_mode': self.settings.llm}
+
+    def set_kill(self, scope, on):
+        """scope 'all': the bot stops replying on WhatsApp and web chat, humans only (STOP still works).
+        scope 'llm': Claude is off, the deterministic flow keeps working. Both take effect on the next message, no redeploy."""
+        if scope not in ('all', 'llm'): raise ValueError("scope must be 'all' or 'llm'")
+        if on: self.store.claim('kill', scope, 'admin')
+        else: self.store.release('kill', scope)
+        log.warning('event=kill_switch scope=%s on=%s', scope, bool(on))
+        return self.kill_state()
+
     def web_chat(self, session_id, message, persona=None, client_key=''):
         """One turn of the website chat. The session id is hashed before it is used as a key."""
+        if self.killed():
+            return {'replies': [{'text': KILL_SWITCH_REPLY, 'options': ['Continue on WhatsApp'], 'whatsapp_text': 'Hi Lawi, I have a question about my trip.'}],
+                    'persona': effective_persona(persona_key(persona), self.settings.active_personas), 'handoff': True, 'blocked': None}
         if self.web_limiter.check(client_key or session_id) != 'ok':
             return {'replies': [{'text': MSG_RATE}], 'persona': persona_key(persona) or 'kito', 'handoff': False, 'limited': True}
         res = self.web_graph.invoke({'message': message, 'persona': persona_key(persona) or '', 'market': ''})
-        return {'replies': res.get('replies', []), 'persona': res.get('persona') or persona_key(persona) or 'kito',
-                'handoff': bool(res.get('handoff')), 'blocked': res.get('blocked') or None}
+        return {'replies': res.get('replies', []), 'persona': res.get('persona') or effective_persona(persona_key(persona), self.settings.active_personas),
+                'handoff': bool(res.get('handoff')), 'blocked': res.get('blocked') or None, 'answered_by': res.get('answered_by') or 'kb'}
 
     def web_lead(self, lead, consent, client_key=''):
         """The website contact form. Stored only when consent is exactly True."""
@@ -552,10 +474,7 @@ class Conversations:
                 {'day': d['day'], 'location': d['location'], 'stay': (d['stay'] or {}).get('name'), 'activities': d['activities'],
                  'legs': [f"{l['mode']} {l['from']}->{l['to']} {l['hours']}h" for l in d['legs']]} for d in it['days']]})
         recent = [{'role': m.type, 'text': m.content} for m in st.get('messages', [])[-12:]]
-        phone = st.get('phone') or ''
-        extra = {'traveler': self._traveler_view(thread_id), 'consent': bool(phone) and self.deps.db.has_consent(phone),
-                 'transcript': [{'role': 'traveler' if m.type == 'human' else 'ai', 'text': m.content} for m in st.get('messages', [])[-80:]]}
-        return {**extra, 'thread_id': thread_id, 'market': st.get('market'), 'mode': self.settings.mode, 'flags': st.get('flags', []),
+        return {'thread_id': thread_id, 'market': st.get('market'), 'mode': self.settings.mode, 'flags': st.get('flags', []),
                 'pending': pend, 'referral': st.get('referral'), 'recent_messages': recent,
                 'waiting_messages': ((item or {}).get('summary') or {}).get('waiting_messages', [])}
 

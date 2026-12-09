@@ -14,16 +14,14 @@ from .flight import detect_flight_intent, detect_passport, FlightLogisticsAgent
 from .intents import detect_booking_intent
 from .personas import PERSONAS, detect_persona, persona_key
 from .safety import check_prompt_safety
-
-STOP_WORDS = set('the a an and or of to in on for with from is are was were be do does did can could would should i we you my our your me us it this that '
-                 'what when where which who how why about any some there their they them have has had will just like want need get tell please hi hello '
-                 'best good time visit trip travel go going plan planning'.split())
-INTERNAL_COLUMNS = {'commission_note', 'contact', 'partner', 'booking_link'}     # never shown publicly
-
+from .guardrails import is_emergency, wants_human, is_stop_request, is_identity_question, EMERGENCY_REPLY, DELETION_WEB_REPLY, IDENTITY_REPLY
+from .personas import effective_persona, DEFAULT_ACTIVE
+from .webchat_text import keywords, public_row, STOP_WORDS, INTERNAL_COLUMNS
 
 class WebState(TypedDict, total=False):
     message: str
     persona: str
+    topic_persona: str
     market: str
     human_active: bool
     blocked: str
@@ -31,14 +29,10 @@ class WebState(TypedDict, total=False):
     booking_intent: bool
     replies: list
     handoff: bool
-
-
-def public_row(row):
-    return {k: v for k, v in row.items() if k not in INTERNAL_COLUMNS}
-
-
-def keywords(text):
-    return [w for w in re.findall(r'[a-z]{4,}', (text or '').lower()) if w not in STOP_WORDS][:8]
+    emergency: bool
+    stop: bool
+    identity: bool
+    answered_by: str
 
 
 def _date(v): return (v or '')[:10]
@@ -69,16 +63,38 @@ def kb_answer(db, text):
     return ' '.join(bits)
 
 
-def build_web_graph(db, flight: FlightLogisticsAgent):
+def build_web_graph(db, flight: FlightLogisticsAgent, answerer=None, active=DEFAULT_ACTIVE):
     def safety(state: WebState):
         s = check_prompt_safety(state['message'])
         if s.ok: return {}
-        return {'blocked': s.category, 'replies': [{'text': s.reply}]}
+        reply = {'text': s.reply}
+        if s.category == 'sensitive': reply.update(options=['Continue on WhatsApp'], whatsapp_text='Hi Lawi, I would like a designer to contact me.')
+        return {'blocked': s.category, 'replies': [reply]}
 
     def router(state: WebState):
         t = state['message']
-        return {'persona': detect_persona(t, state.get('persona'), state.get('market')),
-                'flight_intent': detect_flight_intent(t), 'booking_intent': detect_booking_intent(t)}
+        cur = effective_persona(persona_key(state.get('persona')), active)         # a dormant persona sent by the client is ignored
+        topic = detect_persona(t, cur, state.get('market'))
+        return {'persona': effective_persona(topic, active), 'topic_persona': topic,
+                'flight_intent': detect_flight_intent(t), 'booking_intent': detect_booking_intent(t) or wants_human(t),
+                'emergency': is_emergency(t), 'stop': is_stop_request(t), 'identity': is_identity_question(t)}
+
+    def emergency_node(state: WebState):
+        return {'handoff': True, 'replies': [{'text': EMERGENCY_REPLY, 'options': ['Continue on WhatsApp'],
+                                              'whatsapp_text': 'Hi Lawi, I need urgent help with my trip.'}]}
+
+    def identity_node(state: WebState):
+        return {'replies': [{'text': IDENTITY_REPLY.format(name=PERSONAS[effective_persona(state['persona'], active)]['name'])}]}
+
+    def stop_node(state: WebState):
+        return {'replies': [{'text': DELETION_WEB_REPLY, 'options': ['Continue on WhatsApp'], 'whatsapp_text': 'STOP'}]}
+
+    def answer_node(state: WebState):
+        r = answerer.respond(state['message'], state.get('persona'), channel='web') if answerer else None
+        if r is None: return kb_node(state)                    # Claude off, killed or unavailable: the deterministic answer
+        reply = {'text': r.text}
+        if r.options: reply.update(options=r.options, whatsapp_text=r.whatsapp_text)
+        return {'replies': [reply], 'persona': r.persona, 'answered_by': r.source}
 
     def flight_node(state: WebState):
         r = flight.respond(state['message'], detect_passport(state['message']))
@@ -95,17 +111,24 @@ def build_web_graph(db, flight: FlightLogisticsAgent):
     def kb_node(state: WebState):
         ans = kb_answer(db, state['message'])
         if ans: return {'replies': [{'text': ans}]}
-        p = PERSONAS[state['persona']]
+        p = PERSONAS[effective_persona(state['persona'], active)]
         return {'replies': [{'text': (f"I don't have verified details on that yet, and I won't guess. A Lawi designer can answer it. "
                                       f"I'm {p['name']}: ask me about {', '.join(p['countries'])} or tell me about your trip."),
                              'options': ['Talk to a designer'], 'whatsapp_text': 'Hi Lawi, I have a question about my trip.'}]}
 
     g = StateGraph(WebState)
-    for n, f in (('safety', safety), ('router', router), ('flight', flight_node), ('handoff', handoff_node), ('kb', kb_node)):
+    for n, f in (('safety', safety), ('router', router), ('flight', flight_node), ('handoff', handoff_node), ('kb', kb_node),
+                  ('emergency', emergency_node), ('answer', answer_node), ('stop', stop_node), ('identity', identity_node)):
         g.add_node(n, f)
     g.add_edge(START, 'safety')
     g.add_conditional_edges('safety', lambda s: END if s.get('blocked') else 'router', {END: END, 'router': 'router'})
-    g.add_conditional_edges('router', lambda s: 'handoff' if s['booking_intent'] else ('flight' if s['flight_intent'] else 'kb'),
-                            {'handoff': 'handoff', 'flight': 'flight', 'kb': 'kb'})
-    for n in ('flight', 'handoff', 'kb'): g.add_edge(n, END)
+    def pick(s):
+        if s['emergency']: return 'emergency'
+        if s['stop']: return 'stop'
+        if s['identity']: return 'identity'
+        if s['booking_intent']: return 'handoff'
+        if s['flight_intent']: return 'flight'
+        return 'answer' if answerer is not None and answerer.enabled else 'kb'
+    g.add_conditional_edges('router', pick, {'emergency': 'emergency', 'stop': 'stop', 'identity': 'identity', 'handoff': 'handoff', 'flight': 'flight', 'answer': 'answer', 'kb': 'kb'})
+    for n in ('flight', 'handoff', 'kb', 'emergency', 'answer', 'stop', 'identity'): g.add_edge(n, END)
     return g.compile()

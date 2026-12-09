@@ -10,9 +10,9 @@ STEPS = ['consent', 'language', 'traveler_type', 'purpose', 'interests', 'dates'
          'party', 'budget', 'style', 'special', 'passports', 'contact', 'summary', 'done']
 
 OPEN = {
-    'A': "Hello, I'm Amani, the AI travel curator at Lawi Travel. I'll ask a few short questions so our human designers can sketch a trip for you. You can type or send a voice note, and ask for a person at any time. Is it OK if we save your answers to prepare your trip?",
-    'B': "Hi, I'm Nia, the AI host at Lawi Travel. I'll ask a few quick questions so our team can plan your trip home or your next adventure. Type or send a voice note, and say 'person' anytime. OK to save your answers so we can plan?",
-    'C': "Hey, Lerato here, Lawi Travel's AI assistant. Quick questions, then we'll send you a costed plan. Type or send a voice note, and ask for a human anytime. OK to save your answers?",
+    'A': "Karibu, I'm Kito, the AI travel concierge at Lawi Travel. I'll ask a few short questions so our human designers can sketch a trip for you. You can type or send a voice note, and ask for a person at any time. Is it OK if we save your answers to prepare your trip?",
+    'B': "Karibu, I'm Kito, the AI travel concierge at Lawi Travel. I'll ask a few quick questions so our team can plan your trip home or your next adventure. Type or send a voice note, and say 'person' anytime. OK to save your answers so we can plan?",
+    'C': "Karibu, Kito here, Lawi Travel's AI concierge. Quick questions, then we'll send you a costed plan. Type or send a voice note, and ask for a human anytime. OK to save your answers?",
 }
 PROMPTS = {
     'language': ("Which language would you like to chat in?", ['English', 'Kiswahili', 'isiZulu', 'Afrikaans', 'Francais', 'Portugues']),

@@ -106,9 +106,6 @@ class MemoryDb(_Base):
 
     def list_leads(self, limit=100): return [_clean(r) for r in self.tables['leads_register']][:limit]
 
-    def has_consent(self, whatsapp):
-        return any(r.get('whatsapp') == whatsapp and r.get('consent') == 'Y' for r in self.tables['leads_register'])
-
     def log_handoff(self, whatsapp, reason, summary):
         return self._insert('handoffs_log', dict(whatsapp=whatsapp, reason=reason, summary=self._handoff_summary(summary), status='Pending',
                                                  owner=None, timestamp=_now(), resolved_at=None))['id']
@@ -185,9 +182,6 @@ class PgDb(_Base):
 
     def list_leads(self, limit=100):
         return [_clean(r) for r in self._q('select * from leads_register order by id desc limit %s', (limit,))]
-
-    def has_consent(self, whatsapp):
-        return bool(self._q("select 1 from leads_register where whatsapp = %s and consent = 'Y' limit 1", (whatsapp,)))
 
     def log_handoff(self, whatsapp, reason, summary):
         return self._q('insert into handoffs_log (whatsapp, reason, summary) values (%s, %s, %s) returning id',

@@ -140,24 +140,3 @@ def test_handoff_consent_resolve_and_stop_on_real_postgres(pg_url):
         assert p.client.get('/api/health').json()['database'] == 'ok'
     finally:
         p.close()
-
-
-def test_saved_quotes_send_and_audit_on_real_postgres(pg_url):
-    from lawi.notify import RecordingLeadSender
-    from .test_designer_quotes import SPEC
-    p = Proc(pg_settings(pg_url), 'referral', RecordingLeadSender(), setup=True)
-    try:
-        p.say('Hi', 'q1'); p.say('I want to book now, please send an official quote', 'q2'); p.say('YES', 'q3')
-        r = p.client.post('/api/admin/quotes', json={'thread_id': p.tid, 'quote': SPEC}, headers=p.auth).json()
-        assert r['totals']['total'] == 4370 and r['status'] == 'draft'
-        with psycopg.connect(pg_url) as c:                       # the quote itself is encrypted at rest
-            raw = str(c.execute('select * from lawi_vault').fetchall()) + str(c.execute('select * from lawi_quotes').fetchall())
-        assert 'Sarah' not in raw and 'Mara Serena' not in raw
-        s = p.client.post(f"/api/admin/quotes/{r['id']}/send", json={'format': 'image'}, headers=p.auth).json()
-        assert s['delivered'] and s['quote']['sent_via'] == ['image']
-        assert p.client.post(f"/api/admin/handoffs/{p.tid}/resolve", json={'quote_id': r['id']}, headers=p.auth).json()['status'] == 'resolved'
-        acts = [a['action'] for a in p.client.get('/api/admin/audit', params={'thread_id': p.tid}, headers=p.auth).json()['items']]
-        assert acts == ['handoff_resolved', 'quote_sent', 'quote_saved']
-        assert p.client.get(f"/api/admin/quotes/{r['id']}/pdf", headers=p.auth).content[:5] == b'%PDF-'
-    finally:
-        p.close()
