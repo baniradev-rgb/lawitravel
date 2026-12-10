@@ -1,0 +1,4 @@
+id,name,country,region,type,tier,nr_usd,res_usd,cit_usd,min_age,valid_from,valid_to,vetted,notes
+DMC-LKP-1,SAMPLE ROW - REPLACE WITH YOUR DMC CAMP,KE,Laikipia,camp,balanced,400,240,180,0,2026-01-01,2027-12-31,true,Replace this file with a real DMC rate sheet. Rates here are placeholders.
+DMC-MARA-1,SAMPLE ROW - REPLACE WITH YOUR DMC CAMP,KE,Maasai Mara,camp,balanced,500,300,225,6,2026-01-01,2027-12-31,true,Placeholder
+DMC-NBO-1,SAMPLE ROW - REPLACE WITH YOUR DMC HOTEL,KE,Nairobi,hotel,balanced,200,120,90,0,2026-01-01,2027-12-31,true,Placeholder

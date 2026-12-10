@@ -20,3 +20,7 @@ alter default privileges for role lawi_migrator in schema public
 
 -- If tables already exist, run once more as lawi_migrator:
 --   grant select, insert, update, delete on all tables in schema public to lawi_app;
+
+-- v2 note: the knowledge-base loader (scripts/seed_kb_xlsx.py) only needs DELETE and INSERT on the nine KB tables, which the default
+-- privileges above already give lawi_app. New KB tables and columns need no change here. gen_random_uuid() needs Postgres 13 or later.
+-- KB rows are loaded by DML only; never grant lawi_app any rights on schema changes.

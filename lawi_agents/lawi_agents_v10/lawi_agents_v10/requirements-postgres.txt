@@ -1,0 +1,7 @@
+-r requirements.txt
+langgraph-checkpoint-postgres>=3.0
+psycopg[binary]>=3.2
+psycopg-pool>=3.2
+pycryptodome>=3.20
+# tests only (embedded Postgres, no Docker needed):
+pgserver

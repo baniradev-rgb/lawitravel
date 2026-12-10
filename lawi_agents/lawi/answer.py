@@ -17,7 +17,7 @@ from .webchat_text import keywords, public_row
 log = logging.getLogger('lawi.answer')
 HANDOFF_TOKEN = '[[HANDOFF]]'
 TABLES = ('faq', 'destinations', 'seasonal_tips', 'visa_and_entry', 'hotels_and_lodges', 'experiences', 'airport_transfers')
-SKIP = {'id', 'created_at', 'updated_at'}
+SKIP = {'id', 'created_at', 'updated_at', 'status', 'source_type', 'type_detail', 'segment', 'license_body', 'license_checked_on'}
 STALE_DAYS = 90
 QUESTION_START = re.compile(r"^\s*(who|what|when|where|why|how|which|is|are|can|could|do|does|did|should|will|would|any|tell me|i'?m wondering)\b", re.I)
 CONTACT_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+|(?<!\w)\+?\d[\d ()-]{6,}\d")
@@ -59,7 +59,8 @@ def format_rows(rows, today):
     for table, row in rows:
         r = public_row(row)
         bits = [f'{k}: {str(v)[:300]}' for k, v in r.items() if k not in SKIP and v not in (None, '')]
-        out.append(f"[{table}{' STALE' if _stale(row, today) else ''}] " + ' | '.join(bits))
+        tag = (' STALE' if _stale(row, today) else '') + (' UNREVIEWED' if str(row.get('status') or 'verified') != 'verified' else '')
+        out.append(f"[{table}{tag}] " + ' | '.join(bits))
     return '\n'.join(out) if out else '(no matching rows)'
 
 

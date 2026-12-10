@@ -5,7 +5,7 @@ dockerfilePath = "Dockerfile"
 
 [deploy]
 # Creates or migrates every table (idempotent, advisory-locked) BEFORE the new version receives traffic.
-preDeployCommand = "python scripts/init_db.py"
+preDeployCommand = "python scripts/predeploy.py"
 # /readyz checks the database and that the schema is complete. A failing check keeps the old version running.
 healthcheckPath = "/readyz"
 healthcheckTimeout = 60

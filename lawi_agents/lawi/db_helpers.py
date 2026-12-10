@@ -6,6 +6,7 @@ Rules enforced here, not in the callers:
   * forget() deletes a person's rows from leads_register and handoffs_log (the STOP command).
   * Handoff summaries are redacted of card/passport numbers before they are written.
   * KB reads use a whitelist of tables, columns and filters: no caller-supplied SQL fragments, ever."""
+import os
 import re
 from datetime import date, datetime, timezone
 from decimal import Decimal
@@ -15,18 +16,30 @@ from .security import redact_pii
 
 SCHEMA_PATH = Path(__file__).resolve().parent.parent / 'sql' / 'kb_schema.sql'
 
+KB_STATUSES_DEFAULT = ('verified',)
+ALL_STATUSES = ('verified', 'needs_review', 'needs_approval', 'retired')
+
+
+def kb_statuses_from_env(env=None):
+    """Which row statuses the bot may quote: LAWI_KB_STATUSES, comma separated, default 'verified'.
+    Unknown words are ignored; an empty or invalid value falls back to the safe default."""
+    raw = (env if env is not None else os.getenv('LAWI_KB_STATUSES', '')) or ''
+    got = tuple(dict.fromkeys(x.strip().lower() for x in raw.split(',') if x.strip().lower() in ALL_STATUSES))
+    return got or KB_STATUSES_DEFAULT
+
+
 KB_TABLES = {
     # name: (equality filters, case-insensitive contains filters {param: column}, max filters {param: column}, text-search columns, order by)
     'destinations': (['country', 'type'], {}, {}, ['name', 'highlights', 'notes'], 'country, name'),
-    'hotels_and_lodges': (['country', 'area', 'budget_tier', 'type', 'partner'], {'style': 'style'}, {'max_price': 'price_from_usd_pp'},
+    'hotels_and_lodges': (['country', 'area', 'budget_tier', 'type', 'segment', 'partner'], {'style': 'style'}, {'max_price': 'price_from_usd_pp'},
                           ['name', 'best_for', 'area'], 'country, price_from_usd_pp nulls last, name'),
     'experiences': (['country', 'area', 'category', 'difficulty'], {}, {'max_price': 'price_from_usd_pp'},
                     ['name', 'includes', 'area'], 'country, name'),
-    'airport_transfers': (['country', 'airport_code', 'transfer_type', 'vehicle_type'], {'area': 'destination_area'},
-                          {'max_price': 'price_one_way_usd'}, ['destination_area', 'airport_name', 'supplier'], 'country, price_one_way_usd nulls last'),
-    'airlines': (['iata_code', 'carrier_type'], {}, {}, ['airline_name', 'primary_hubs'], 'airline_name'),
+    'airport_transfers': (['country', 'city', 'airport_code', 'transfer_type', 'vehicle_type'], {'area': 'destination_area'},
+                          {'max_price': 'price_one_way_usd'}, ['city', 'destination_area', 'airport_name', 'supplier'], 'country, price_one_way_usd nulls last'),
+    'airlines': (['iata_code', 'carrier_type', 'country_base'], {}, {}, ['airline_name', 'primary_hubs', 'key_routes'], 'airline_name'),
     'car_rentals': (['country', 'fleet_category', 'driver_type'], {}, {'max_price': 'daily_rate_usd'},
-                    ['provider_name', 'vehicle_model'], 'country, daily_rate_usd nulls last'),
+                    ['provider_name', 'vehicle_model', 'city_hubs'], 'country, daily_rate_usd nulls last'),
     'visa_and_entry': (['country'], {'topic': 'topic'}, {}, ['topic', 'notes', 'applies_to'], 'country, topic'),
     'seasonal_tips': (['country'], {'month': 'month'}, {}, ['weather', 'wildlife_highlight', 'insider_tips'], 'country, id'),
     'faq': (['category'], {}, {}, ['question', 'approved_answer'], 'id'),
@@ -52,6 +65,11 @@ def _now():
 
 
 class _Base:
+    statuses = KB_STATUSES_DEFAULT
+
+    def _set_statuses(self, statuses):
+        self.statuses = tuple(statuses) if statuses else kb_statuses_from_env()
+
     def _check_table(self, table):
         if table not in KB_TABLES: raise ValueError(f'unknown knowledge base table: {table}')
         return KB_TABLES[table]
@@ -72,7 +90,8 @@ class _Base:
 class MemoryDb(_Base):
     kind = 'memory'
 
-    def __init__(self):
+    def __init__(self, statuses=None):
+        self._set_statuses(statuses)
         self.tables = {t: [] for t in ALL_TABLES}
         self._seq = {t: 0 for t in ALL_TABLES}
 
@@ -91,6 +110,7 @@ class MemoryDb(_Base):
         eq, like, mx, search, _ = self._check_table(table)
         f, rows = filters or {}, []
         for r in self.tables[table]:
+            if str(r.get('status') or 'verified').lower() not in self.statuses: continue       # rows without a status (tests, old data) count as verified
             if any(f.get(c) is not None and str(r.get(c) or '').lower() != str(f[c]).lower() for c in eq): continue
             if any(f.get(p) is not None and str(f[p]).lower() not in str(r.get(c) or '').lower() for p, c in like.items()): continue
             if any(f.get(p) is not None and (r.get(c) is None or float(r[c]) > float(f[p])) for p, c in mx.items()): continue
@@ -132,8 +152,9 @@ class MemoryDb(_Base):
 class PgDb(_Base):
     kind = 'postgres'
 
-    def __init__(self, pool):
+    def __init__(self, pool, statuses=None):
         self.pool = pool
+        self._set_statuses(statuses)
 
     def _q(self, sql, params=()):
         with self.pool.connection() as c:
@@ -156,13 +177,14 @@ class PgDb(_Base):
 
     def kb_insert(self, table, row):
         self._check_table(table)
+        row = {'status': 'verified', **row}       # same as MemoryDb: code that inserts without a status means verified (the xlsx loader always sets one)
         cols = [c for c in row if re.fullmatch(r'[a-z_]+', c)]
         sql = f"insert into {table} ({', '.join(cols)}) values ({', '.join(['%s'] * len(cols))}) returning id"
         return self._q(sql, [row[c] for c in cols])[0]['id']
 
     def kb_list(self, table, filters=None, q=None, limit=25):
         eq, like, mx, search, order = self._check_table(table)
-        f, where, args = filters or {}, [], []
+        f, where, args = filters or {}, ['status = any(%s)'], [list(self.statuses)]       # the bot quotes only the allowed statuses
         for c in eq:
             if f.get(c) is not None: where.append(f'lower({c}::text) = lower(%s)'); args.append(str(f[c]))
         for p, c in like.items():
