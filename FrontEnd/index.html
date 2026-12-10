@@ -120,11 +120,46 @@
   <section id="about" class="section section-alt" aria-labelledby="about-title">
     <div class="container">
       <h2 id="about-title" class="section-title">How it works</h2>
+      <p class="steps-hint">Select a step to see what happens.</p>
       <ol class="steps">
-        <li><span class="step-num" aria-hidden="true">1</span><h3>Chat with a concierge</h3><p>Tell an AI concierge where you want to go, when, and who is travelling. It asks a few short questions on WhatsApp or in the chat.</p></li>
-        <li><span class="step-num" aria-hidden="true">2</span><h3>A designer reviews your plan</h3><p>A human travel designer checks the route, the pace and an indicative price range before anything goes further.</p></li>
-        <li><span class="step-num" aria-hidden="true">3</span><h3>A licensed operator confirms</h3><p>With your agreement, we connect you with a licensed local operator who confirms prices and availability and delivers the trip.</p></li>
+        <li class="step" data-step="1">
+          <div class="step-card">
+            <button type="button" class="step-btn" aria-expanded="true" aria-controls="step-panel-1" aria-label="Show details: Chat with a concierge"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11.5h7M8.5 14.5h4"/></svg><span class="step-badge" aria-hidden="true"></span></button>
+            <span class="step-who">Step 1 &middot; AI concierge</span>
+            <h3>Chat with a concierge</h3>
+            <p>Tell an AI concierge where you want to go, when, and who is travelling. It asks a few short questions on WhatsApp or in the chat.</p>
+          </div>
+          <div class="step-panel" id="step-panel-1" role="region" aria-label="Chat with a concierge">
+            <div><span class="step-who">Step 1 &middot; AI concierge</span><h4>Chat with a concierge</h4></div>
+            <div><span class="step-sub">What happens</span><ul><li>Where and when you want to travel</li><li>Who is travelling</li><li>Your interests and the pace you like</li></ul></div>
+          </div>
+        </li>
+        <li class="step" data-step="2">
+          <div class="step-card">
+            <button type="button" class="step-btn" aria-expanded="false" aria-controls="step-panel-2" aria-label="Show details: A designer reviews your plan"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span class="step-badge" aria-hidden="true"></span></button>
+            <span class="step-who">Step 2 &middot; Travel designer</span>
+            <h3>A designer reviews your plan</h3>
+            <p>A human travel designer checks the route, the pace and an indicative price range before anything goes further.</p>
+          </div>
+          <div class="step-panel" id="step-panel-2" role="region" aria-label="A designer reviews your plan" hidden>
+            <div><span class="step-who">Step 2 &middot; Travel designer</span><h4>A designer reviews your plan</h4></div>
+            <div><span class="step-sub">What happens</span><ul><li>A real person checks the route and pace</li><li>You get an indicative price range, not a binding quote</li><li>Nothing moves on without your agreement</li></ul></div>
+          </div>
+        </li>
+        <li class="step" data-step="3">
+          <div class="step-card">
+            <button type="button" class="step-btn" aria-expanded="false" aria-controls="step-panel-3" aria-label="Show details: A licensed operator confirms"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><path d="M9 10l2.2 2.2L15 8.5"/></svg><span class="step-badge" aria-hidden="true"></span></button>
+            <span class="step-who">Step 3 &middot; Licensed operator</span>
+            <h3>A licensed operator confirms</h3>
+            <p>With your agreement, we connect you with a licensed local operator who confirms prices and availability and delivers the trip.</p>
+          </div>
+          <div class="step-panel" id="step-panel-3" role="region" aria-label="A licensed operator confirms" hidden>
+            <div><span class="step-who">Step 3 &middot; Licensed operator</span><h4>A licensed operator confirms</h4></div>
+            <div><span class="step-sub">What happens</span><ul><li>The operator confirms prices and availability</li><li>The binding quote comes from the operator</li><li>Lawi does not take payments</li></ul></div>
+          </div>
+        </li>
       </ol>
+      <p class="no-pay">Lawi does not take payments. The licensed operator confirms prices, availability and the binding quote.</p>
       <div class="transparency glass on-dark">
         <h3>AI transparency</h3>
         <ul>

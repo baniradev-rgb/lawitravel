@@ -164,6 +164,24 @@
   }
 
   /* ---------- Trust, FAQ, forms ---------- */
+
+  function initSteps() {
+    var btns = document.querySelectorAll('.step-btn');
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var open = b.getAttribute('aria-expanded') === 'true';
+        btns.forEach(function (o) {
+          o.setAttribute('aria-expanded', 'false');
+          document.getElementById(o.getAttribute('aria-controls')).hidden = true;
+        });
+        if (!open) {
+          b.setAttribute('aria-expanded', 'true');
+          document.getElementById(b.getAttribute('aria-controls')).hidden = false;
+        }
+      });
+    });
+  }
+
   function renderTrust() {
     var ul = $('#trust-badges'); ul.textContent = '';
     (D.trust.partners || []).filter(function (x) { return x.verified; }).forEach(function (x) { ul.append(h('li', { text: x.label })); });
@@ -422,7 +440,7 @@
     }
   }
   function init() {
-    renderPersonaTabs(); renderTrips(); renderTrust(); renderFaq(); fillSelects(); rateNote(); initNav();
+    renderPersonaTabs(); initSteps(); renderTrips(); renderTrust(); renderFaq(); fillSelects(); rateNote(); initNav();
     $('#year').textContent = new Date().getFullYear();
     if (C.contactEmail) { var li = $('#footer-email'); li.append(h('a', { href: 'mailto:' + C.contactEmail, text: C.contactEmail })); }
     $('#lead-form').addEventListener('submit', onSubmit);
