@@ -3,11 +3,11 @@ window.LAWI_CONFIG = {
   "brandWordmark": "LAWI VACATIONS & SAFARIS",
   "aiDisclosure": "AI Travel Concierge for Lawi Vacations and Safaris",
   "siteUrl": "https://www.lawitravel.com",
-  "whatsappNumber": "",
+   "whatsappNumber": "15556356363",
   "apiBase": "https://api.lawitravel.com",
   "chatEndpoint": "/api/web-chat",
   "leadEndpoint": "/api/leads",
   "defaultPersona": "kito",
   "ratesVerifiedLabel": "",
-  "contactEmail": ""
+  "contactEmail": "info@lawitravel.com"
 };
