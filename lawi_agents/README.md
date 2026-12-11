@@ -7,6 +7,7 @@ set and a pilot plan. Run it:
     pip install -r requirements.txt
     python -m pytest -q          # tests (the Postgres ones run against a real database)
     python eval/run_eval.py      # 30-case evaluation set, writes eval/report.md
+	
 
 ## What each build-order step maps to
 | Step | Where | Tested in |
